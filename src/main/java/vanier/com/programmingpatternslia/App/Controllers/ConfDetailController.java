@@ -6,19 +6,23 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 
-public class ConfDetailController {
+import java.util.ResourceBundle;
+
+public class ConfDetailController implements LocaleModifier {
     @FXML
-    public TextField titlefield;
-    @FXML
-    public Label dateLabel,dateLabel1,dateLabel2,dateLabel3,dateLabel31;
+    public TextField titlefield,datefield,startfield,endfield,capacityfield,regisfield;
     @FXML
     public TextArea descriptionArea;
     @FXML
     public Button registerButton,backButton;
     @FXML
-    public Label confTitleLabel, confDateLabel, confStartTimeLabel, confEndTimeLabel, confCapacityLabel, confRegisteredLabel, arrowLabel;
+    public Label confTitleLabel, confDateLabel, confStartTimeLabel, confEndTimeLabel, confCapacityLabel, confRegisteredLabel, arrowLabel,confDescriptionLabel;
 
+    @FXML
+    public void initialize() {updateLanguage();}
     @FXML
     public void registerForConference(ActionEvent event){
 
@@ -30,5 +34,17 @@ public class ConfDetailController {
     }
 
 
-
+    @Override
+    public void updateLanguage() {
+        ResourceBundle bundle = ResourceBundle.getBundle("vanier.com.programmingpatternslia.Internalization.file",GlobalLocale.getCurrentLocale());
+        confCapacityLabel.setText(bundle.getString("label.capacity"));
+        confRegisteredLabel.setText(bundle.getString("label.registered"));
+        confDateLabel.setText(bundle.getString("label.date"));
+        confStartTimeLabel.setText(bundle.getString("label.start"));
+        confEndTimeLabel.setText(bundle.getString("label.end"));
+        confTitleLabel.setText(bundle.getString("label.title"));
+        confDescriptionLabel.setText(bundle.getString("label.description"));
+        registerButton.setText(bundle.getString("button.register"));
+        backButton.setText(bundle.getString("button.back"));
+    }
 }

@@ -1,89 +1,66 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TextArea?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.RowConstraints?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
 <?import javafx.scene.image.ImageView?>
-<AnchorPane fx:id="ConferenceDetailAnchorPane" minHeight="589.0" minWidth="906.0" prefHeight="589.0" prefWidth="906.0"
-            xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="vanier.com.programmingpatternslia.App.Controllers.ConfDetailController">
-    <BorderPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
-                AnchorPane.topAnchor="0.0">
+<AnchorPane fx:id="ConferenceDetailAnchorPane" minHeight="589.0" minWidth="906.0" prefHeight="589.0" prefWidth="906.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vanier.com.programmingpatternslia.App.Controllers.ConfDetailController">
+    <BorderPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
         <left>
-            <fx:include fx:id="sidebar" source="Sidebar.fxml"/>
+            <fx:include fx:id="sidebar" source="Sidebar.fxml" />
         </left>
         <center>
             <AnchorPane styleClass="animated-background" stylesheets="@CSS/aniamtedbackground.css">
-                <VBox spacing="14.0"
-                      style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-border-radius: 25; -fx-background-radius: 25; -fx-border-width: 3; -fx-effect: innershadow(gaussian, #C20000, 25, 0.02, 0, -5);"
-                      AnchorPane.bottomAnchor="22.0" AnchorPane.leftAnchor="26.0" AnchorPane.rightAnchor="26.0"
-                      AnchorPane.topAnchor="30.0">
+                <VBox spacing="14.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-border-radius: 25; -fx-background-radius: 25; -fx-border-width: 3; -fx-effect: innershadow(gaussian, #C20000, 25, 0.02, 0, -5);" AnchorPane.bottomAnchor="22.0" AnchorPane.leftAnchor="26.0" AnchorPane.rightAnchor="26.0" AnchorPane.topAnchor="30.0">
                     <padding>
-                        <Insets bottom="22.0" left="26.0" right="26.0" top="30.0"/>
+                        <Insets bottom="22.0" left="26.0" right="26.0" top="30.0" />
                     </padding>
-                    <Label text="Conference Details" textFill="WHITE">
+                    <Label fx:id="ConfDetailHeadLBL" textFill="WHITE">
                         <font>
-                            <Font name="Arial Rounded MT Bold" size="24.0"/>
+                            <Font name="Arial Rounded MT Bold" size="24.0" />
                         </font>
                     </Label>
-                    <fx:define>
-                        <Label fx:id="confyRenceLabel" text="ConfyRence"/>
-                        <Label fx:id="arrowLabel" text="←"/>
-                        <ImageView fx:id="confImageView"/>
-                        <Label fx:id="confTitleLabel"/>
-                        <Label fx:id="confDateLabel"/>
-                        <Label fx:id="confStartTimeLabel"/>
-                        <Label fx:id="confEndTimeLabel"/>
-                        <Label fx:id="confCapacityLabel"/>
-                        <Label fx:id="confRegisteredLabel"/>
-                    </fx:define>
                     <GridPane hgap="15.0" maxWidth="Infinity" vgap="10.0">
                         <columnConstraints>
-                            <ColumnConstraints hgrow="NEVER" minWidth="110.0"/>
-                            <ColumnConstraints hgrow="ALWAYS" minWidth="150.0"/>
+                            <ColumnConstraints hgrow="NEVER" minWidth="110.0" />
+                            <ColumnConstraints hgrow="ALWAYS" minWidth="150.0" />
                         </columnConstraints>
                         <rowConstraints>
-                            <RowConstraints/>
-                            <RowConstraints/>
-                            <RowConstraints/>
-                            <RowConstraints/>
-                            <RowConstraints/>
-                            <RowConstraints/>
+                            <RowConstraints />
+                            <RowConstraints />
+                            <RowConstraints />
+                            <RowConstraints />
+                            <RowConstraints />
+                            <RowConstraints />
                         </rowConstraints>
-                        <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="Title"
-                               textFill="#ebebeb" GridPane.rowIndex="0"/>
-                        <TextField fx:id="titlefield" editable="false" maxWidth="Infinity" prefHeight="30.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" text="${confTitleLabel.text}" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
-                        <Label fx:id="dateLabel" style="-fx-font-size: 14px; -fx-font-weight: bold;" text="Date:" textFill="#ebebeb" GridPane.rowIndex="1"/>
-                        <TextField editable="false" maxWidth="-Infinity" prefHeight="30.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" text="${confDateLabel.text}" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-                        <Label fx:id="dateLabel1" style="-fx-font-size: 14px; -fx-font-weight: bold;" text="Start:" textFill="#ebebeb" GridPane.rowIndex="2"/>
-                        <TextField editable="false" maxWidth="-Infinity" prefHeight="30.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" text="${confStartTimeLabel.text}" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-                        <Label fx:id="dateLabel2" style="-fx-font-size: 14px; -fx-font-weight: bold;" text="End:" textFill="#ebebeb" GridPane.rowIndex="3"/>
-                        <TextField editable="false" maxWidth="-Infinity" prefHeight="30.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" text="${confEndTimeLabel.text}" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-                        <Label fx:id="dateLabel3" style="-fx-font-size: 14px; -fx-font-weight: bold;" text="Capacity:" textFill="#ebebeb" GridPane.rowIndex="4"/>
-                        <TextField editable="false" maxWidth="-Infinity" prefHeight="30.0" prefWidth="85.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" text="${confCapacityLabel.text}" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
-                        <Label fx:id="dateLabel31" style="-fx-font-size: 14px; -fx-font-weight: bold;" text="Registered:" textFill="#ebebeb" GridPane.rowIndex="5"/>
-                        <TextField editable="false" maxWidth="-Infinity" prefHeight="30.0" prefWidth="85.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" text="${confRegisteredLabel.text}" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+                        <Label fx:id="confTitleLabel" style="-fx-font-size: 14px; -fx-font-weight: bold;" textFill="#ebebeb" GridPane.rowIndex="0" />
+                        <TextField fx:id="titlefield" editable="false" maxWidth="Infinity" prefHeight="30.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                        <Label fx:id="confDateLabel" style="-fx-font-size: 14px; -fx-font-weight: bold;" textFill="#ebebeb" GridPane.rowIndex="1" />
+                        <TextField fx:id="datefield" editable="false" maxWidth="-Infinity" prefHeight="30.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <Label fx:id="confStartTimeLabel" style="-fx-font-size: 14px; -fx-font-weight: bold;" textFill="#ebebeb" GridPane.rowIndex="2" />
+                        <TextField fx:id="startfield" editable="false" maxWidth="-Infinity" prefHeight="30.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <Label fx:id="confEndTimeLabel" style="-fx-font-size: 14px; -fx-font-weight: bold;" textFill="#ebebeb" GridPane.rowIndex="3" />
+                        <TextField fx:id="endfield" editable="false" maxWidth="-Infinity" prefHeight="30.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                        <Label fx:id="confCapacityLabel" style="-fx-font-size: 14px; -fx-font-weight: bold;" textFill="#ebebeb" GridPane.rowIndex="4" />
+                        <TextField fx:id="capacityfield" editable="false" maxWidth="-Infinity" prefHeight="30.0" prefWidth="85.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                        <Label fx:id="confRegisteredLabel" style="-fx-font-size: 14px; -fx-font-weight: bold;" textFill="#ebebeb" GridPane.rowIndex="5" />
+                        <TextField fx:id="regisfield" editable="false" maxWidth="-Infinity" prefHeight="30.0" prefWidth="85.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="5" />
                     </GridPane>
                     <VBox spacing="8.0" VBox.vgrow="ALWAYS">
-                        <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="Description"
-                               textFill="#ebebeb"/>
-                        <TextArea fx:id="descriptionArea" editable="false" minHeight="65.0" prefHeight="90.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white; -fx-control-inner-background: #0F0C0C;" wrapText="true" VBox.vgrow="ALWAYS"/>
+                        <Label fx:id="confDescriptionLabel" style="-fx-font-size: 14px; -fx-font-weight: bold;" textFill="#ebebeb" />
+                        <TextArea fx:id="descriptionArea" editable="false" minHeight="65.0" prefHeight="90.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white; -fx-control-inner-background: #0F0C0C;" wrapText="true" VBox.vgrow="ALWAYS" />
                     </VBox>
                     <HBox alignment="CENTER_RIGHT" spacing="12.0">
-                        <Button fx:id="registerButton" minWidth="100.0" mnemonicParsing="false" onAction="#registerForConference" prefHeight="36.0" stylesheets="@CSS/stylizedbutton.css" text="Register"/>
-                        <Button fx:id="backButton" minWidth="100.0" mnemonicParsing="false" onAction="#backToConferences" prefHeight="36.0" stylesheets="@CSS/stylizedbutton.css" text="Back"/>
+                        <Button fx:id="registerButton" minWidth="100.0" mnemonicParsing="false" onAction="#registerForConference" prefHeight="36.0" stylesheets="@CSS/stylizedbutton.css" />
+                        <Button fx:id="backButton" minWidth="100.0" mnemonicParsing="false" onAction="#backToConferences" prefHeight="36.0" stylesheets="@CSS/stylizedbutton.css" />
                     </HBox>
+                    <fx:define>
+                        <Label fx:id="confyRenceLabel" text="ConfyRence" />
+                        <Label fx:id="arrowLabel" text="←" />
+                        <ImageView fx:id="confImageView" />
+                    </fx:define>
                 </VBox>
             </AnchorPane>
         </center>

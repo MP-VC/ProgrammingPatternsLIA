@@ -22,7 +22,6 @@ public class ProfileController extends BasePlateController {
     public Button updateBTN,backBTN,lowBut,addBut,showPassField,updateInfo,backBut;
     @FXML
     public VBox sidebar;
-
     @FXML
     public void updateBTNOnClick() {
 

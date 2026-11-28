@@ -19,18 +19,18 @@
                 <padding>
                     <Insets bottom="22.0" left="26.0" right="26.0" top="30.0"/>
                 </padding>
-                <Label fx:id="welcomeText" text="Dashboard" textFill="WHITE">
+                <Label fx:id="dashLBL" textFill="WHITE">
                     <font>
                         <Font name="Arial Rounded MT Bold" size="24.0"/>
                     </font>
                 </Label>
                 <HBox alignment="CENTER_LEFT" spacing="12.0">
-                    <Button fx:id="viewConf" maxWidth="Infinity" minHeight="125.0" mnemonicParsing="false" onAction="#onConferencesButtonClick" prefHeight="32.0" prefWidth="220.0" stylesheets="@CSS/stylizedbutton.css" text="View Conferences" HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="viewReg" maxWidth="Infinity" minHeight="125.0" mnemonicParsing="false" onAction="#onRegistrationButtonClick" prefHeight="32.0" prefWidth="220.0" stylesheets="@CSS/stylizedbutton.css" text="My Registrations" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="viewConf" maxWidth="Infinity" minHeight="125.0" mnemonicParsing="false" onAction="#onConferencesButtonClick" prefHeight="32.0" prefWidth="220.0" stylesheets="@CSS/stylizedbutton.css" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="viewReg" maxWidth="Infinity" minHeight="125.0" mnemonicParsing="false" onAction="#onRegistrationButtonClick" prefHeight="32.0" prefWidth="220.0" stylesheets="@CSS/stylizedbutton.css" HBox.hgrow="ALWAYS"/>
                 </HBox>
                 <HBox alignment="CENTER_LEFT" spacing="12.0">
-                    <Button fx:id="viewWait" maxWidth="Infinity" minHeight="125.0" mnemonicParsing="false" onAction="#onWaitListButtonClick" prefHeight="32.0" prefWidth="220.0" stylesheets="@CSS/stylizedbutton.css" text="Waiting List" HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="viewProf" maxWidth="Infinity" minHeight="125.0" mnemonicParsing="false" onAction="#onProfileButtonClick" prefHeight="32.0" prefWidth="220.0" stylesheets="@CSS/stylizedbutton.css" text="Profile" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="viewWait" maxWidth="Infinity" minHeight="125.0" mnemonicParsing="false" onAction="#onWaitListButtonClick" prefHeight="32.0" prefWidth="220.0" stylesheets="@CSS/stylizedbutton.css" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="viewProf" maxWidth="Infinity" minHeight="125.0" mnemonicParsing="false" onAction="#onProfileButtonClick" prefHeight="32.0" prefWidth="220.0" stylesheets="@CSS/stylizedbutton.css" HBox.hgrow="ALWAYS"/>
                 </HBox>
             </VBox>
         </center>

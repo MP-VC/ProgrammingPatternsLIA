@@ -6,47 +6,41 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 
 import java.io.IOException;
+import java.util.ResourceBundle;
 
-public class UserHomeController {
-
-    public Button viewProf;
-    public Button viewWait;
-    public Button viewReg;
-    public Button viewConf;
-    public Label welcomeText;
-    public VBox sidebar;
-
+public class UserHomeController implements LocaleModifier {
+    @FXML
+    public Button viewProf,viewWait,viewReg,viewConf;
+    @FXML
+    public Label dashLBL;
+    @FXML
+    public void initialize() { updateLanguage(); }
     private void switchScene(ActionEvent event, String file) throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource(
-                "/vanier/com/programmingpatternslia/UI/" + file
-        ));
-
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/vanier/com/programmingpatternslia/UI/" + file));
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         stage.getScene().setRoot(loader.load());
     }
-
-
     @FXML
-    public void onConferencesButtonClick(ActionEvent event) throws IOException {
-        switchScene(event, "ConfList.fxml");
-    }
-
+    public void onConferencesButtonClick(ActionEvent event) throws IOException {switchScene(event, "ConfList.fxml");}
     @FXML
-    public void onRegistrationButtonClick(ActionEvent event) throws IOException {
-        switchScene(event, "MyRegistrations.fxml");
-    }
-
+    public void onRegistrationButtonClick(ActionEvent event) throws IOException {switchScene(event, "MyRegistrations.fxml");}
     @FXML
-    public void onWaitListButtonClick(ActionEvent event) throws IOException {
-        switchScene(event, "WaitingList.fxml");
-    }
-
+    public void onWaitListButtonClick(ActionEvent event) throws IOException {switchScene(event, "WaitingList.fxml");}
     @FXML
-    public void onProfileButtonClick(ActionEvent event) throws IOException {
-        switchScene(event, "Profile.fxml");
+    public void onProfileButtonClick(ActionEvent event) throws IOException {switchScene(event, "Profile.fxml");}
+
+    @Override
+    public void updateLanguage() {
+        ResourceBundle bundle = ResourceBundle.getBundle("vanier.com.programmingpatternslia.Internalization.file", GlobalLocale.getCurrentLocale());
+        viewProf.setText(bundle.getString("button.profile"));
+        viewWait.setText(bundle.getString("button.waitinglist"));
+        viewReg.setText(bundle.getString("button.myregistrations"));
+        viewConf.setText(bundle.getString("button.viewconferences"));
+        dashLBL.setText(bundle.getString("label.dashboard"));
     }
 }

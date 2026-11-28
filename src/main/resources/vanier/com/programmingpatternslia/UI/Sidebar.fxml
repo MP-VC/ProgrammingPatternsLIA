@@ -12,5 +12,5 @@
    <Button fx:id="confSide" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#onConferencesButtonClick" textAlignment="CENTER" />
    <Button fx:id="regSide" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#onRegistrationButtonClick" textAlignment="CENTER" />
    <Button fx:id="waitSide" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#onWaitListButtonClick" textAlignment="CENTER" />
-   <Button fx:id="profSide" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#onProfileButtonClick" text="Profile" textAlignment="CENTER" />
+   <Button fx:id="profSide" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#onProfileButtonClick" textAlignment="CENTER" />
 </VBox>
