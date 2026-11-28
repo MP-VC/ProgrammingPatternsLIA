@@ -1,5 +1,7 @@
 package vanier.com.programmingpatternslia.App.Controllers;
 
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -25,15 +27,19 @@ public class SignUpController implements LocaleModifier {
     @FXML
     public Button Login;
     @FXML
-    public PasswordField passfield,passcheckfield;
+    public PasswordField passfield, passcheckfield;
     @FXML
-    public TextField agefield,mailfield,userfield;
+    public TextField agefield, mailfield, userfield;
     @FXML
     public ComboBox<String> languagecombo;
     @FXML
     public ImageView backImage;
+
     UserDAO user = UserDAO.getInstance();
     CredentialDAO credentials = CredentialDAO.getInstance();
+
+    private final ChangeListener<Locale> localeListener =
+            (observable, oldLocale, newLocale) -> updateLanguage();
 
     @FXML
     public void initialize() {
@@ -44,7 +50,8 @@ public class SignUpController implements LocaleModifier {
                 650, 366, true, true
         ));
 
-        languagecombo.setItems(FXCollections.observableArrayList(GlobalLocale.getLanguages().keySet()));
+        languagecombo.setItems(FXCollections.observableArrayList(
+                GlobalLocale.getLanguages().keySet()));
 
         for (String language : GlobalLocale.getLanguages().keySet()) {
             if (GlobalLocale.getLanguages().get(language).getLanguage().equals(
@@ -55,8 +62,16 @@ public class SignUpController implements LocaleModifier {
         }
 
         languagecombo.setOnAction(event -> {
-            if (languagecombo.getValue() != null) {switchLanguage(languagecombo.getValue());}
+            Locale locale = GlobalLocale.getLanguages()
+                    .get(languagecombo.getValue());
+
+            if (locale != null) {
+                GlobalLocale.setCurrentLocale(locale);
+            }
         });
+
+        GlobalLocale.currentLocaleProperty().addListener(
+                new WeakChangeListener<>(localeListener));
 
         updateLanguage();
     }
@@ -94,41 +109,56 @@ public class SignUpController implements LocaleModifier {
         String age = agefield.getText();
         String mail = mailfield.getText();
         String fname = userfield.getText();
+
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setHeaderText(null);
-        if (fname.isBlank() || mail.isBlank() || age.isBlank() || pass.isBlank() || passcheck.isBlank()) {
-            alert.setHeaderText(null);
+
+        if (fname.isBlank() || mail.isBlank() || age.isBlank()
+                || pass.isBlank() || passcheck.isBlank()) {
             alert.setContentText("Please fill every field");
             alert.showAndWait();
             return;
         }
+
         if (pass.length() < 8) {
             alert.setContentText("Password too short, needs 8 characters");
             alert.showAndWait();
             return;
         }
+
         if (!pass.equals(passcheck)) {
             alert.setContentText("Passwords don't match");
             alert.showAndWait();
             return;
         }
+
         int userAge;
-        try { userAge = Integer.parseInt(age); }
-        catch (NumberFormatException e) {
+
+        try {
+            userAge = Integer.parseInt(age);
+        } catch (NumberFormatException e) {
             alert.setContentText("Enter a valid age");
             alert.showAndWait();
             return;
         }
+
         if (userAge < 0 || userAge > 100) {
             alert.setContentText("Age has to be between 0 and 100");
             alert.showAndWait();
             return;
         }
+
         int userId = user.createUser(fname, userAge, "PARTICIPANT");
-        CurrentUser.setCurrentUser(new User(userId,fname,userAge,"PARTICIPANT"));
+
+        CurrentUser.setCurrentUser(
+                new User(userId, fname, userAge, "PARTICIPANT"));
+
         CurrentUser.setEmail(mail);
         credentials.createPassword(userId, mail, pass);
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/vanier/com/programmingpatternslia/UI/UserHome.fxml"));
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                "/vanier/com/programmingpatternslia/UI/UserHome.fxml"));
+
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         stage.getScene().setRoot(loader.load());
     }

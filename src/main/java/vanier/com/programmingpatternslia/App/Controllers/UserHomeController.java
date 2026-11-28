@@ -1,5 +1,7 @@
 package vanier.com.programmingpatternslia.App.Controllers;
 
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -11,6 +13,7 @@ import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 
 import java.io.IOException;
+import java.util.Locale;
 import java.util.ResourceBundle;
 
 public class UserHomeController implements LocaleModifier {
@@ -18,8 +21,17 @@ public class UserHomeController implements LocaleModifier {
     public Button viewProf,viewWait,viewReg,viewConf;
     @FXML
     public Label dashLBL;
+
+    private final ChangeListener<Locale> localeListener =
+            (observable, oldLocale, newLocale) -> updateLanguage();
+
     @FXML
-    public void initialize() { updateLanguage(); }
+    public void initialize() {
+        GlobalLocale.currentLocaleProperty().addListener(
+                new WeakChangeListener<>(localeListener));
+
+        updateLanguage();
+    }
     private void switchScene(ActionEvent event, String file) throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/vanier/com/programmingpatternslia/UI/" + file));
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();

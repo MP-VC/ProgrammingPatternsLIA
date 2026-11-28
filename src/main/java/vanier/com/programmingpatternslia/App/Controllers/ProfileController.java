@@ -1,5 +1,7 @@
 package vanier.com.programmingpatternslia.App.Controllers;
 
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -9,6 +11,7 @@ import javafx.scene.layout.VBox;
 import vanier.com.programmingpatternslia.App.Controllers.CurrentUser.CurrentUser;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 
+import java.util.Locale;
 import java.util.ResourceBundle;
 
 public class ProfileController extends BasePlateController {
@@ -22,6 +25,18 @@ public class ProfileController extends BasePlateController {
     public Button updateBTN,backBTN,lowBut,addBut,showPassField,updateInfo,backBut;
     @FXML
     public VBox sidebar;
+
+    private final ChangeListener<Locale> localeListener =
+            (observable, oldLocale, newLocale) -> updateLanguage();
+
+    @FXML
+    public void initialize() {
+        GlobalLocale.currentLocaleProperty().addListener(
+                new WeakChangeListener<>(localeListener));
+
+        updateLanguage();
+    }
+
     @FXML
     public void updateBTNOnClick() {
 

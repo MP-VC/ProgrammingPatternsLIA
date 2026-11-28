@@ -1,22 +1,57 @@
 package vanier.com.programmingpatternslia.App.Controllers;
 
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.event.ActionEvent;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.stage.Stage;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 
 import java.io.IOException;
+import java.util.Locale;
 import java.util.ResourceBundle;
 
 public class SideBarController implements LocaleModifier {
     @FXML
-    public Button profSide,regSide,confSide,waitSide,homeSide;
+    public Button profSide, regSide, confSide, waitSide, homeSide;
     @FXML
-    public void initialize() {updateLanguage();}
+    public ComboBox<String> langCombo;
+
+    private final ChangeListener<Locale> localeListener =
+            (observable, oldLocale, newLocale) -> updateLanguage();
+
+    @FXML
+    public void initialize() {
+        langCombo.setItems(FXCollections.observableArrayList(
+                GlobalLocale.getLanguages().keySet()));
+
+        for (String language : GlobalLocale.getLanguages().keySet()) {
+            if (GlobalLocale.getLanguages().get(language).getLanguage().equals(
+                    GlobalLocale.getCurrentLocale().getLanguage())) {
+                langCombo.setValue(language);
+                break;
+            }
+        }
+
+        langCombo.setOnAction(event -> {
+            if (langCombo.getValue() != null) {
+                GlobalLocale.setCurrentLocale(
+                        GlobalLocale.getLanguages().get(langCombo.getValue()));
+            }
+        });
+
+        GlobalLocale.currentLocaleProperty().addListener(
+                new WeakChangeListener<>(localeListener));
+
+        updateLanguage();
+    }
+
     private void switchScene(ActionEvent event, String file) throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource(
                 "/vanier/com/programmingpatternslia/UI/" + file
@@ -24,19 +59,38 @@ public class SideBarController implements LocaleModifier {
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         stage.getScene().setRoot(loader.load());
     }
+
     @FXML
-    public void onHomeButtonClick(ActionEvent event) throws IOException { switchScene(event, "UserHome.fxml"); }
+    public void onHomeButtonClick(ActionEvent event) throws IOException {
+        switchScene(event, "UserHome.fxml");
+    }
+
     @FXML
-    public void onConferencesButtonClick(ActionEvent event) throws IOException { switchScene(event, "ConfList.fxml"); }
+    public void onConferencesButtonClick(ActionEvent event) throws IOException {
+        switchScene(event, "ConfList.fxml");
+    }
+
     @FXML
-    public void onRegistrationButtonClick(ActionEvent event) throws IOException { switchScene(event, "MyRegistrations.fxml"); }
+    public void onRegistrationButtonClick(ActionEvent event) throws IOException {
+        switchScene(event, "MyRegistrations.fxml");
+    }
+
     @FXML
-    public void onWaitListButtonClick(ActionEvent event) throws IOException { switchScene(event, "WaitingList.fxml"); }
+    public void onWaitListButtonClick(ActionEvent event) throws IOException {
+        switchScene(event, "WaitingList.fxml");
+    }
+
     @FXML
-    public void onProfileButtonClick(ActionEvent event) throws IOException { switchScene(event, "Profile.fxml"); }
+    public void onProfileButtonClick(ActionEvent event) throws IOException {
+        switchScene(event, "Profile.fxml");
+    }
+
     @Override
     public void updateLanguage() {
-        ResourceBundle bundle = ResourceBundle.getBundle("vanier.com.programmingpatternslia.Internalization.file",GlobalLocale.getCurrentLocale());
+        ResourceBundle bundle = ResourceBundle.getBundle(
+                "vanier.com.programmingpatternslia.Internalization.file",
+                GlobalLocale.getCurrentLocale());
+
         profSide.setText(bundle.getString("button.profile"));
         regSide.setText(bundle.getString("button.myregistrations"));
         confSide.setText(bundle.getString("button.conferences"));

@@ -1,5 +1,7 @@
 package vanier.com.programmingpatternslia.App.Controllers;
 
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -9,6 +11,7 @@ import javafx.scene.control.TextField;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 
+import java.util.Locale;
 import java.util.ResourceBundle;
 
 public class ConfDetailController implements LocaleModifier {
@@ -21,8 +24,17 @@ public class ConfDetailController implements LocaleModifier {
     @FXML
     public Label confTitleLabel, confDateLabel, confStartTimeLabel, confEndTimeLabel, confCapacityLabel, confRegisteredLabel, arrowLabel,confDescriptionLabel;
 
+    private final ChangeListener<Locale> localeListener =
+            (observable, oldLocale, newLocale) -> updateLanguage();
+
     @FXML
-    public void initialize() {updateLanguage();}
+    public void initialize() {
+        GlobalLocale.currentLocaleProperty().addListener(
+                new WeakChangeListener<>(localeListener));
+
+        updateLanguage();
+    }
+
     @FXML
     public void registerForConference(ActionEvent event){
 
