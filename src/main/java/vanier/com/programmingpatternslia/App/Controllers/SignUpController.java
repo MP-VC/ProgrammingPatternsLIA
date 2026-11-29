@@ -74,9 +74,8 @@ public class SignUpController implements LocaleModifier {
             Locale locale = GlobalLocale.getLanguages()
                     .get(languagecombo.getValue());
 
-            if (locale != null) {
-                GlobalLocale.setCurrentLocale(locale);
-            }
+            if (locale != null) GlobalLocale.setCurrentLocale(locale);
+
         });
 
         GlobalLocale.currentLocaleProperty().addListener(
