@@ -1,5 +1,6 @@
 package vanier.com.programmingpatternslia.DataBase.User;
 
+import vanier.com.programmingpatternslia.DataBase.DataBaseCore;
 import vanier.com.programmingpatternslia.Error.UserError;
 import vanier.com.programmingpatternslia.Model.User;
 
@@ -13,20 +14,34 @@ public class UserDAO {
     private UserDAO(String path) {
         this.path = path;
     }
-    public static UserDAO getInstance() { return new UserDAO("jdbc:sqlite:src/main/resources/vanier.com.programming patterns/pjDataBase.db"); }
+    public static UserDAO getInstance() {
+        return new UserDAO(DataBaseCore.getUrl());
+    }
     static UserDAO forTesting(String url) {
         return new UserDAO(url);
     }
 
-    public int createUser(String fullName, int age, String role) throws SQLException, UserError {
+    public int createUser(String fullName, int age, String role)
+            throws SQLException {
 
-        if (age < 0 || age > 100 || (!role.equalsIgnoreCase("ADMIN") &&!role.equalsIgnoreCase("PARTICIPANT")))
+        try (Connection conn = DriverManager.getConnection(path)) {
+            return createUser(conn, fullName, age, role);
+        }
+    }
+
+    public int createUser(Connection conn, String fullName,
+                          int age, String role) throws SQLException {
+
+        if (age < 0 || age > 100 ||
+                (!role.equalsIgnoreCase("ADMIN")
+                        && !role.equalsIgnoreCase("PARTICIPANT"))) {
             throw new UserError("Incorrect age or role");
+        }
 
         String sql = "INSERT INTO USER (FullName, Age, Role) VALUES (?, ?, ?)";
 
-        try (Connection conn = DriverManager.getConnection(path);
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement pstmt = conn.prepareStatement(
+                sql, Statement.RETURN_GENERATED_KEYS)) {
 
             pstmt.setString(1, fullName);
             pstmt.setInt(2, age);
@@ -34,8 +49,11 @@ public class UserDAO {
 
             pstmt.executeUpdate();
 
-            try (ResultSet rs = pstmt.getGeneratedKeys()) { if (rs.next()) return rs.getInt(1); }
+            try (ResultSet rs = pstmt.getGeneratedKeys()) {
+                if (rs.next()) return rs.getInt(1);
+            }
         }
+
         throw new SQLException("Could not get user ID");
     }
 

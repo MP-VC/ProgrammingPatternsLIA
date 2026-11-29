@@ -4,6 +4,7 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import vanier.com.programmingpatternslia.DataBase.DataBaseCore;
 
 import java.io.IOException;
 
@@ -15,6 +16,7 @@ public class SignUpApplication extends Application {
         stage.setTitle("SignUp");
         stage.setScene(scene);
         stage.setResizable(false);
+        DataBaseCore.StartUp();
         stage.show();
     }
 }

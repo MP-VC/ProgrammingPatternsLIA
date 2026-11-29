@@ -14,13 +14,16 @@ import javafx.stage.Stage;
 import vanier.com.programmingpatternslia.App.Controllers.CurrentUser.CurrentUser;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
+import vanier.com.programmingpatternslia.DataBase.DataBaseCore;
 import vanier.com.programmingpatternslia.DataBase.Credential.CredentialDAO;
 import vanier.com.programmingpatternslia.DataBase.User.UserDAO;
 import vanier.com.programmingpatternslia.Model.User;
 
 import java.io.IOException;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class SignUpController implements LocaleModifier {
 
@@ -35,20 +38,25 @@ public class SignUpController implements LocaleModifier {
     @FXML
     public ImageView backImage;
 
-    UserDAO user = UserDAO.getInstance();
-    CredentialDAO credentials = CredentialDAO.getInstance();
+    private final UserDAO user = UserDAO.getInstance();
+    private final CredentialDAO credentials = CredentialDAO.getInstance();
+
+    private static final Logger LOGGER =
+            Logger.getLogger(SignUpController.class.getName());
 
     private final ChangeListener<Locale> localeListener =
             (observable, oldLocale, newLocale) -> updateLanguage();
 
     @FXML
     public void initialize() {
-        backImage.setImage(new Image(
-                Objects.requireNonNull(getClass().getResource(
-                        "/vanier/com/programmingpatternslia/assets/Background.gif"
-                )).toExternalForm(),
-                650, 366, true, true
-        ));
+        if (backImage != null) {
+            backImage.setImage(new Image(
+                    Objects.requireNonNull(getClass().getResource(
+                            "/vanier/com/programmingpatternslia/assets/Background.gif"
+                    )).toExternalForm(),
+                    650, 366, true, true
+            ));
+        }
 
         languagecombo.setItems(FXCollections.observableArrayList(
                 GlobalLocale.getLanguages().keySet()));
@@ -56,6 +64,7 @@ public class SignUpController implements LocaleModifier {
         for (String language : GlobalLocale.getLanguages().keySet()) {
             if (GlobalLocale.getLanguages().get(language).getLanguage().equals(
                     GlobalLocale.getCurrentLocale().getLanguage())) {
+
                 languagecombo.setValue(language);
                 break;
             }
@@ -83,52 +92,41 @@ public class SignUpController implements LocaleModifier {
                 GlobalLocale.getCurrentLocale()
         );
 
-        if (userfield != null)
-            userfield.setPromptText(bundle.getString("textbox.fullname"));
-
-        if (mailfield != null)
-            mailfield.setPromptText(bundle.getString("textbox.email"));
-
-        if (agefield != null)
-            agefield.setPromptText(bundle.getString("textbox.age"));
-
-        if (passfield != null)
-            passfield.setPromptText(bundle.getString("textbox.password"));
-
-        if (passcheckfield != null)
-            passcheckfield.setPromptText(bundle.getString("textbox.passwordcheck"));
-
-        if (Login != null)
-            Login.setText(bundle.getString("button.signup"));
+        userfield.setPromptText(bundle.getString("textbox.fullname"));
+        mailfield.setPromptText(bundle.getString("textbox.email"));
+        agefield.setPromptText(bundle.getString("textbox.age"));
+        passfield.setPromptText(bundle.getString("textbox.password"));
+        passcheckfield.setPromptText(bundle.getString("textbox.passwordcheck"));
+        Login.setText(bundle.getString("button.signup"));
     }
 
     @FXML
-    public void loginButtonOnClick(ActionEvent event) throws SQLException, IOException {
+    public void loginButtonOnClick(ActionEvent event) {
+        String fname = userfield.getText().trim();
+        String mail = mailfield.getText().trim();
+        String age = agefield.getText().trim();
         String pass = passfield.getText();
         String passcheck = passcheckfield.getText();
-        String age = agefield.getText();
-        String mail = mailfield.getText();
-        String fname = userfield.getText();
-
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setHeaderText(null);
 
         if (fname.isBlank() || mail.isBlank() || age.isBlank()
                 || pass.isBlank() || passcheck.isBlank()) {
-            alert.setContentText("Please fill every field");
-            alert.showAndWait();
+
+            showAlert("Please fill every field");
+            return;
+        }
+
+        if (!mail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            showAlert("Please enter a valid email address");
             return;
         }
 
         if (pass.length() < 8) {
-            alert.setContentText("Password too short, needs 8 characters");
-            alert.showAndWait();
+            showAlert("Password must contain at least 8 characters");
             return;
         }
 
         if (!pass.equals(passcheck)) {
-            alert.setContentText("Passwords don't match");
-            alert.showAndWait();
+            showAlert("Passwords don't match");
             return;
         }
 
@@ -137,29 +135,84 @@ public class SignUpController implements LocaleModifier {
         try {
             userAge = Integer.parseInt(age);
         } catch (NumberFormatException e) {
-            alert.setContentText("Enter a valid age");
-            alert.showAndWait();
+            showAlert("Enter a valid age");
             return;
         }
 
         if (userAge < 0 || userAge > 100) {
-            alert.setContentText("Age has to be between 0 and 100");
-            alert.showAndWait();
+            showAlert("Age has to be between 0 and 100");
             return;
         }
 
-        int userId = user.createUser(fname, userAge, "PARTICIPANT");
+        int userId;
+
+        try (Connection conn = DataBaseCore.getConnection()) {
+            conn.setAutoCommit(false);
+
+            try {
+                if (emailExists(conn, mail)) {
+                    conn.rollback();
+                    showAlert("This email is already registered");
+                    return;
+                }
+
+                userId = user.createUser(
+                        conn, fname, userAge, "PARTICIPANT");
+
+                credentials.createPassword(
+                        conn, userId, mail, pass);
+
+                conn.commit();
+
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                throw e;
+            }
+
+        } catch (SQLException | RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "Account creation failed", e);
+            showAlert("Unable to create your account");
+            return;
+        }
 
         CurrentUser.setCurrentUser(
                 new User(userId, fname, userAge, "PARTICIPANT"));
 
         CurrentUser.setEmail(mail);
-        credentials.createPassword(userId, mail, pass);
 
-        FXMLLoader loader = new FXMLLoader(getClass().getResource(
-                "/vanier/com/programmingpatternslia/UI/UserHome.fxml"));
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                    "/vanier/com/programmingpatternslia/UI/UserHome.fxml"));
 
-        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        stage.getScene().setRoot(loader.load());
+            Stage stage = (Stage) ((Node) event.getSource())
+                    .getScene().getWindow();
+            stage.setResizable(true);
+            stage.getScene().setRoot(loader.load());
+
+        } catch (IOException e) {
+            LOGGER.log(Level.SEVERE, "Unable to load UserHome.fxml", e);
+            showAlert("Account created, but unable to open the dashboard");
+        }
+    }
+
+    private boolean emailExists(Connection conn, String email)
+            throws SQLException {
+
+        String sql = "SELECT 1 FROM CREDENTIALS WHERE Email = ?";
+
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, email);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    private void showAlert(String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }

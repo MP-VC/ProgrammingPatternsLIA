@@ -86,6 +86,7 @@ public class LoginController implements LocaleModifier {
                     "/vanier/com/programmingpatternslia/UI/UserHome.fxml"));
 
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            stage.setResizable(true);
             stage.getScene().setRoot(loader.load());
         } else {
             alert.setHeaderText(null);

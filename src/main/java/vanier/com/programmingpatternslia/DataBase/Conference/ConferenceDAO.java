@@ -1,5 +1,6 @@
 package vanier.com.programmingpatternslia.DataBase.Conference;
 
+import vanier.com.programmingpatternslia.DataBase.DataBaseCore;
 import vanier.com.programmingpatternslia.Model.Conference;
 
 import java.io.IOError;
@@ -8,7 +9,7 @@ import java.util.ArrayList;
 
 public class ConferenceDAO {
 
-    String url = "jdbc:sqlite:DataBase.db";
+    String url = DataBaseCore.getUrl();
 
     public void addConference(Conference object){
         String sql = "INSERT INTO Conference(Title, Capacity, C_Date, Start_Time, End_Time, Location) VALUES(?, ?, ?, ?, ?, ?)";
