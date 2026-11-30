@@ -6,11 +6,12 @@ import vanier.com.programmingpatternslia.Model.User;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class UserDAO {
     private final String path;
-
     private UserDAO(String path) {
         this.path = path;
     }
@@ -20,43 +21,27 @@ public class UserDAO {
     static UserDAO forTesting(String url) {
         return new UserDAO(url);
     }
-
-    public int createUser(String fullName, int age, String role)
-            throws SQLException {
-
+    public int createUser(String fullName, int age, String role) throws SQLException {
         try (Connection conn = DriverManager.getConnection(path)) {
             return createUser(conn, fullName, age, role);
         }
     }
-
-    public int createUser(Connection conn, String fullName,
-                          int age, String role) throws SQLException {
-
-        if (age < 0 || age > 100 ||
-                (!role.equalsIgnoreCase("ADMIN")
-                        && !role.equalsIgnoreCase("PARTICIPANT"))) {
+    public int createUser(Connection conn, String fullName, int age, String role) throws SQLException {
+        if (age < 0 || age > 100 || (!role.equalsIgnoreCase("ADMIN") && !role.equalsIgnoreCase("PARTICIPANT")))
             throw new UserError("Incorrect age or role");
-        }
-
         String sql = "INSERT INTO USER (FullName, Age, Role) VALUES (?, ?, ?)";
-
         try (PreparedStatement pstmt = conn.prepareStatement(
                 sql, Statement.RETURN_GENERATED_KEYS)) {
-
             pstmt.setString(1, fullName);
             pstmt.setInt(2, age);
             pstmt.setString(3, role);
-
             pstmt.executeUpdate();
-
             try (ResultSet rs = pstmt.getGeneratedKeys()) {
                 if (rs.next()) return rs.getInt(1);
             }
         }
-
         throw new SQLException("Could not get user ID");
     }
-
     public User getUserByEmail(String email) throws SQLException {
         String sql = "SELECT u.U_ID, u.FullName, u.Age, u.Role FROM USER u INNER JOIN CREDENTIALS c ON u.U_ID = c.U_ID WHERE c.Email = ?";
         User user = null;
@@ -97,24 +82,20 @@ public class UserDAO {
         if(user!=null) return user;
         else throw new UserError("User not found");
     }
-
     public void updateUser(User user) throws SQLException {
         if (user.getAge() >= 0 && user.getAge() <= 100 && (user.getRole().equalsIgnoreCase("ADMIN") || user.getRole().equalsIgnoreCase("PARTICIPANT"))) {
             String sql = "UPDATE USER SET FullName = ?, Age = ?, Role = ? WHERE U_ID = ?";
             try (Connection conn = DriverManager.getConnection(path);
                  PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
                 pstmt.setString(1, user.getFullName());
                 pstmt.setInt(2, user.getAge());
                 pstmt.setString(3, user.getRole());
                 pstmt.setInt(4, user.getUserId());
-
                 pstmt.executeUpdate();
             }
         }
         else throw new UserError("Incorrect age or role");
     }
-
     public void deleteUser(int userId) throws SQLException {
         String sql = "DELETE FROM USER WHERE U_ID = ?";
         try (Connection conn = DriverManager.getConnection(path);
@@ -135,5 +116,41 @@ public class UserDAO {
             }
         }
         return users;
+    }
+    public Map<User, String> getAllParticipants() throws SQLException {
+        Map<User, String> participants = new LinkedHashMap<>();
+        String sql = """
+            SELECT u.*, c.Email
+            FROM USER u
+            JOIN CREDENTIALS c ON u.U_ID = c.U_ID
+            WHERE u.Role = ?
+            """;
+        try (Connection conn = DriverManager.getConnection(path);
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, "PARTICIPANT");
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    User user = new User(
+                            rs.getInt("U_ID"),
+                            rs.getString("FullName"),
+                            rs.getInt("Age"),
+                            rs.getString("Role")
+                    );
+                    participants.put(user, rs.getString("Email"));
+                }
+            }
+        }
+        return participants;
+    }
+    public String getEmailByUserId(int userId) throws SQLException {
+        String sql = "SELECT Email FROM CREDENTIALS WHERE U_ID = ?";
+        try (Connection conn = DriverManager.getConnection(path);
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getString("Email");
+            }
+        }
+        return null;
     }
 }

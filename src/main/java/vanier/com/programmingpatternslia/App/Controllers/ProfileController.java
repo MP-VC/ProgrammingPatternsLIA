@@ -5,6 +5,7 @@ import javafx.beans.value.WeakChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import vanier.com.programmingpatternslia.App.Controllers.CurrentUser.CurrentUser;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.DataBase.Credential.CredentialDAO;
@@ -26,38 +27,47 @@ public class ProfileController extends BasePlateController {
     public Button updateBTN,backBTN,lowBut,addBut,showPassField;
     @FXML
     public VBox sidebar;
-
     private final ChangeListener<Locale> localeListener =
             (observable, oldLocale, newLocale) -> updateLanguage();
-
+    private User selectedUser = null;
     @FXML
     public void initialize() {
-        GlobalLocale.currentLocaleProperty().addListener(
-                new WeakChangeListener<>(localeListener));
+        GlobalLocale.currentLocaleProperty().addListener(new WeakChangeListener<>(localeListener));
         updateLanguage();
+        if (selectedUser != null) loadSelectedUser();
+        else loadCurrentUser();
     }
 
     @FXML
-    public void updateBTNOnClick() throws SQLException {
+    public void updateBTNOnClick() {
+        if (selectedUser == null) return;
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setHeaderText("");
-        if(!CredentialDAO.getInstance().verifyPassword(emailTXTBox.getText(), passField.getText())) {
-            alert.setHeaderText("Wrong Password");
+        try {
+            int age = Integer.parseInt(ageTXTBox.getText());
+            if (age < 0 || age > 100 || fnameTXTBox.getText().isBlank() || emailTXTBox.getText().isBlank()) {
+                alert.setHeaderText("Incorrect information");
+                alert.showAndWait();
+                return;
+            }
+            selectedUser.setFullName(fnameTXTBox.getText());
+            selectedUser.setAge(age);
+            UserDAO.getInstance().updateUser(selectedUser);
+            CredentialDAO.getInstance().updateEmail(selectedUser.getUserId(),emailTXTBox.getText());
+            alert.setHeaderText("Participant updated successfully!");
             alert.showAndWait();
-            return;
-        }
-        int age = Integer.parseInt(ageTXTBox.getText().replaceAll("\\D",""));
-        String role = CurrentUser.getCurrentUser().getRole();
-        if((age >= 0 && age <= 100) && (role.equalsIgnoreCase("ADMIN") || role.equalsIgnoreCase("PARTICIPANT")))
-            UserDAO.getInstance().updateUser(new User(CurrentUser.getCurrentUser().getUserId(),fnameTXTBox.getText(),age,role));
-        else {
-            alert.setHeaderText("Incorrect information");
+        } catch (NumberFormatException e) {
+            alert.setHeaderText("Age must be a number.");
+            alert.showAndWait();
+        } catch (SQLException e) {
+            alert.setHeaderText("Could not update participant: " + e.getMessage());
             alert.showAndWait();
         }
     }
     @FXML
     public void backBTNOnClick() {
-
+        Stage stage = (Stage) backBTN.getScene().getWindow();
+        stage.close();
     }
     @FXML
     public void lowBTNOnClick() {
@@ -96,5 +106,34 @@ public class ProfileController extends BasePlateController {
             fnameTXTBox.setText(CurrentUser.getCurrentUser().getFullName());
             ageTXTBox.setText(String.valueOf(CurrentUser.getCurrentUser().getAge()));
         }
+    }
+    public void setSelectedUser(User user, String email) {
+        this.selectedUser = user;
+        fnameTXTBox.setText(user.getFullName());
+        emailTXTBox.setText(email);
+        ageTXTBox.setText(String.valueOf(user.getAge()));
+        loadSelectedUser();
+    }
+    private void loadCurrentUser() {
+        User user = CurrentUser.getCurrentUser();
+        if (user == null) return;
+        fnameTXTBox.setText(user.getFullName());
+        ageTXTBox.setText(String.valueOf(user.getAge()));
+        try {
+            emailTXTBox.setText(UserDAO.getInstance().getEmailByUserId(user.getUserId()));
+        }
+        catch (SQLException e) {throw new RuntimeException(e);}
+    }
+    private void loadSelectedUser() {
+        fnameTXTBox.setText(selectedUser.getFullName());
+        ageTXTBox.setText(String.valueOf(selectedUser.getAge()));
+        passLBL.setVisible(false);
+        passLBL.setManaged(false);
+        passField.setVisible(false);
+        passField.setManaged(false);
+        visiblePassField.setVisible(false);
+        visiblePassField.setManaged(false);
+        showPassField.setVisible(false);
+        showPassField.setManaged(false);
     }
 }

@@ -18,23 +18,15 @@ public class CredentialDAO {
         return new CredentialDAO(url);
     }
 
-    public void createPassword(int u_ID, String email, String password)
-            throws SQLException {
-
+    public void createPassword(int u_ID, String email, String password) throws SQLException {
         try (Connection conn = DriverManager.getConnection(path)) {
             createPassword(conn, u_ID, email, password);
         }
     }
 
-    public void createPassword(Connection conn, int u_ID,
-                               String email, String password)
-            throws SQLException {
-
-        if (password.length() < 8)
-            throw new CredentialError("Password too short");
-
+    public void createPassword(Connection conn, int u_ID, String email, String password) throws SQLException {
+        if (password.length() < 8) throw new CredentialError("Password too short");
         String sql = "INSERT INTO CREDENTIALS (U_ID, Email, Password) VALUES (?, ?, ?)";
-
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, u_ID);
             pstmt.setString(2, email);
@@ -71,5 +63,15 @@ public class CredentialDAO {
     }
     private String makeHashedPassword(String password) {
         return "P" + password.hashCode()*351+1000;
+    }
+
+    public void updateEmail(int userId, String email) throws SQLException {
+        String sql = "UPDATE CREDENTIALS SET Email = ? WHERE U_ID = ?";
+        try (Connection conn = DriverManager.getConnection(path);
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, email);
+            pstmt.setInt(2, userId);
+            pstmt.executeUpdate();
+        }
     }
 }
