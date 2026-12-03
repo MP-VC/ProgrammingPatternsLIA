@@ -1,16 +1,30 @@
 package vanier.com.programmingpatternslia.DataBase.Conference;
 
 import vanier.com.programmingpatternslia.DataBase.DataBaseCore;
+import vanier.com.programmingpatternslia.DataBase.Registration.RegistrationDAO;
 import vanier.com.programmingpatternslia.Model.Conference;
 
 import java.io.IOError;
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.List;
 
 public class ConferenceDAO {
-
+    private static ConferenceDAO conferenceDAO;
     String url = DataBaseCore.getUrl();
+
+    private ConferenceDAO() {
+        this.url = DataBaseCore.getUrl();
+    }
+
+    public static ConferenceDAO get() {
+        if (!DataBaseCore.isInitialized()) {
+            DataBaseCore.StartUp();
+        }
+        if (conferenceDAO == null) {
+            conferenceDAO = new ConferenceDAO();
+        }
+        return conferenceDAO;
+    }
 
     public void addConference(Conference object){
         String sql = "INSERT INTO Conference(Title, Capacity, C_Date, Start_Time, End_Time, Location) VALUES(?, ?, ?, ?, ?, ?)";
@@ -66,7 +80,7 @@ public class ConferenceDAO {
 
     }
 
-    public List<Conference> getAllConferences(){
+    public ArrayList<Conference> getAllConferences(){
         String sql = "SELECT * FROM Conference";
         ArrayList<Conference> conferences = new ArrayList<>();
 
@@ -138,26 +152,6 @@ public class ConferenceDAO {
         return c;
     }
 
-    public int getRegistrationCount(int id) {
-        String sql = "SELECT COUNT(*) FROM REGISTRATION WHERE C_ID = ? AND Status = ?";
-        int count = 0;
 
-        try (Connection conn = DriverManager.getConnection(url);
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setInt(1, id);
-            pstmt.setString(2, "CONFIRMED");
-
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    count = rs.getInt(1);
-                }
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-
-        return count;
-    }
 }
 

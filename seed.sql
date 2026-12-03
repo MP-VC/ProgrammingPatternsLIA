@@ -52,3 +52,23 @@ WHERE u.FullName = 'ADMIN'
 )
 ORDER BY u.U_ID
 LIMIT 1;
+
+INSERT INTO REGISTRATION (C_ID, U_ID, Status, WaitingList, WaitingListPosition)
+SELECT c.C_ID, u.U_ID, 'CONFIRMED', 0, 0
+FROM CONFERENCE c, USER u
+WHERE c.Title = 'Python Conference'
+  AND u.FullName = 'ADMIN'
+  AND NOT EXISTS (
+    SELECT 1 FROM REGISTRATION r
+    WHERE r.C_ID = c.C_ID AND r.U_ID = u.U_ID
+);
+
+INSERT INTO REGISTRATION (C_ID, U_ID, Status, WaitingList, WaitingListPosition)
+SELECT c.C_ID, u.U_ID, 'WAITLISTED', 1, 1
+FROM CONFERENCE c, USER u
+WHERE c.Title = 'Artificial Intelligence Conference'
+  AND u.FullName = 'ADMIN'
+  AND NOT EXISTS (
+    SELECT 1 FROM REGISTRATION r
+    WHERE r.C_ID = c.C_ID AND r.U_ID = u.U_ID
+);
