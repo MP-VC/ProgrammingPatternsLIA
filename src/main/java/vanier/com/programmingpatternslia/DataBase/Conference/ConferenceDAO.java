@@ -1,6 +1,7 @@
 package vanier.com.programmingpatternslia.DataBase.Conference;
 
 import vanier.com.programmingpatternslia.DataBase.DataBaseCore;
+import vanier.com.programmingpatternslia.DataBase.Registration.RegistrationDAO;
 import vanier.com.programmingpatternslia.Model.Conference;
 
 import java.io.IOError;
@@ -8,8 +9,22 @@ import java.sql.*;
 import java.util.ArrayList;
 
 public class ConferenceDAO {
-
+    private static ConferenceDAO conferenceDAO;
     String url = DataBaseCore.getUrl();
+
+    private ConferenceDAO() {
+        this.url = DataBaseCore.getUrl();
+    }
+
+    public static ConferenceDAO get() {
+        if (!DataBaseCore.isInitialized()) {
+            DataBaseCore.StartUp();
+        }
+        if (conferenceDAO == null) {
+            conferenceDAO = new ConferenceDAO();
+        }
+        return conferenceDAO;
+    }
 
     public void addConference(Conference object){
         String sql = "INSERT INTO Conference(Title, Capacity, C_Date, Start_Time, End_Time, Location) VALUES(?, ?, ?, ?, ?, ?)";
@@ -136,5 +151,7 @@ public class ConferenceDAO {
         }
         return c;
     }
+
+
 }
 
