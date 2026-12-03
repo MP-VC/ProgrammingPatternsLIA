@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import vanier.com.programmingpatternslia.Model.Conference;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -25,7 +26,7 @@ public class ConferenceDAOTest {
         ConferenceDAO cd = new ConferenceDAO();
         Conference c = new Conference("Modern Art Conference", 2, "2026-12-17", "19:05", "21:15", null);
 
-        ArrayList<Conference> conferences = cd.getAllConferences();
+        List<Conference> conferences = cd.getAllConferences();
 
         assertFalse(conferences.isEmpty(), "The list should contain items");
 

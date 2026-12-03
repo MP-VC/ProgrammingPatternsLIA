@@ -4,13 +4,18 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.WeakChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.stage.Stage;
+import vanier.com.programmingpatternslia.App.Application.ConfCreateApplication;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 
+import java.io.IOException;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
@@ -41,10 +46,14 @@ public class ConfDetailController implements LocaleModifier {
     }
 
     @FXML
-    public void backToConferences(ActionEvent event){
-
+    public void backToConferences(ActionEvent event) throws IOException {
+        FXMLLoader fxmlLoader = new FXMLLoader(ConfCreateApplication.class.getResource("ConfList.fxml"));
+        Scene scene = new Scene(fxmlLoader.load(), 320, 240);
+        Stage stage = new Stage();
+        stage.setTitle("Conferences");
+        stage.setScene(scene);
+        stage.show();
     }
-
 
     @Override
     public void updateLanguage() {

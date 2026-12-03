@@ -6,6 +6,7 @@ import vanier.com.programmingpatternslia.Model.Conference;
 import java.io.IOError;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.List;
 
 public class ConferenceDAO {
 
@@ -65,7 +66,7 @@ public class ConferenceDAO {
 
     }
 
-    public ArrayList<Conference> getAllConferences(){
+    public List<Conference> getAllConferences(){
         String sql = "SELECT * FROM Conference";
         ArrayList<Conference> conferences = new ArrayList<>();
 
@@ -135,6 +136,28 @@ public class ConferenceDAO {
             System.err.println("Database Selecting Error:" + e.getMessage());
         }
         return c;
+    }
+
+    public int getRegistrationCount(int id) {
+        String sql = "SELECT COUNT(*) FROM REGISTRATION WHERE C_ID = ? AND Status = ?";
+        int count = 0;
+
+        try (Connection conn = DriverManager.getConnection(url);
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, id);
+            pstmt.setString(2, "CONFIRMED");
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    count = rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return count;
     }
 }
 
