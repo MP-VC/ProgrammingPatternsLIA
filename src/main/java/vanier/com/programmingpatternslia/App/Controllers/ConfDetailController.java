@@ -14,6 +14,8 @@ import javafx.stage.Stage;
 import vanier.com.programmingpatternslia.App.Application.ConfCreateApplication;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
+import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
+import vanier.com.programmingpatternslia.Model.Conference;
 
 import java.io.IOException;
 import java.util.Locale;
@@ -32,6 +34,7 @@ public class ConfDetailController implements LocaleModifier {
     private final ChangeListener<Locale> localeListener =
             (observable, oldLocale, newLocale) -> updateLanguage();
 
+    private int selectedId = 0;
     @FXML
     public void initialize() {
         GlobalLocale.currentLocaleProperty().addListener(
@@ -67,5 +70,21 @@ public class ConfDetailController implements LocaleModifier {
         confDescriptionLabel.setText(bundle.getString("label.description"));
         registerButton.setText(bundle.getString("button.register"));
         backButton.setText(bundle.getString("button.back"));
+    }
+
+    public void retrieveId(int sentId){
+        this.selectedId = sentId;
+    }
+
+    public void loadConferenceInfo(){
+        ConferenceDAO cD = new ConferenceDAO();
+        Conference selectedConference = cD.findByID(selectedId);
+
+        titlefield.setText(selectedConference.getTitle());
+        datefield.setText(selectedConference.getC_date());
+        startfield.setText(selectedConference.getStart_time());
+        endfield.setText(selectedConference.getEnd_time());
+        capacityfield.setText(String.valueOf(selectedConference.getCapacity()));
+        regisfield.setText(String.valueOf(selectedConference.getAvailableSeatsPercentage()));
     }
 }
