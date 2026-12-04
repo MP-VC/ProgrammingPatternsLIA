@@ -110,6 +110,56 @@ public class RegistrationDAO {
         }
     }
 
+    public List<Registration> getAllRegistrations() throws SQLException {
+        List<Registration> results = new ArrayList<>();
+        String sql = "SELECT * FROM REGISTRATION ORDER BY R_ID";
+
+        try (Connection conn = openConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+
+            while (rs.next()) {
+                results.add(fromResult(rs));
+            }
+
+            return results;
+
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Could not list registrations", e);
+            throw e;
+        }
+    }
+
+    public int getAvailableSpots(int conferenceId) throws SQLException {
+        String sql = """
+                SELECT c.Capacity - (
+                    SELECT COUNT(*)
+                    FROM REGISTRATION r
+                    WHERE r.C_ID = c.C_ID
+                      AND r.Status = 'CONFIRMED'
+                )
+                FROM CONFERENCE c
+                WHERE c.C_ID = ?
+                """;
+
+        try (Connection conn = openConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, conferenceId);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (!rs.next()) {
+                    throw new SQLException("Conference not found: " + conferenceId);
+                }
+                return rs.getInt(1);
+            }
+
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Could not check conference capacity", e);
+            throw e;
+        }
+    }
+
     public List<Registration> findByConference(int conferenceID) throws SQLException {
         return findAll(
                 "SELECT * FROM REGISTRATION WHERE C_ID = ? ORDER BY R_ID",

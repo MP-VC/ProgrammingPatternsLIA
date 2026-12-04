@@ -11,6 +11,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -20,10 +21,11 @@ class RegistrationDAOTest {
     Path directory;
 
     private RegistrationDAO dao;
+    private String url;
 
     @BeforeEach
     void setUp() throws SQLException {
-        String url = "jdbc:sqlite:" + directory.resolve("registration-test.db");
+        url = "jdbc:sqlite:" + directory.resolve("registration-test.db");
         dao = RegistrationDAO.forTesting(url);
 
         try (Connection conn = DriverManager.getConnection(url);
@@ -37,7 +39,8 @@ class RegistrationDAOTest {
 
             stmt.execute("CREATE TABLE CONFERENCE (" +
                     "C_ID INTEGER PRIMARY KEY, " +
-                    "Title TEXT NOT NULL)");
+                    "Title TEXT NOT NULL, " +
+                    "Capacity INTEGER NOT NULL)");
 
             stmt.execute("CREATE TABLE REGISTRATION (" +
                     "R_ID INTEGER PRIMARY KEY AUTOINCREMENT, " +
@@ -51,7 +54,10 @@ class RegistrationDAOTest {
                     "UNIQUE(C_ID,U_ID))");
 
             stmt.execute("INSERT INTO USER VALUES (20, 'Test User')");
-            stmt.execute("INSERT INTO CONFERENCE VALUES (10, 'Test Conference')");
+            stmt.execute("INSERT INTO USER VALUES (21, 'Second User')");
+            stmt.execute("INSERT INTO USER VALUES (22, 'Third User')");
+            stmt.execute("INSERT INTO CONFERENCE VALUES (10, 'Test Conference', 2)");
+            stmt.execute("INSERT INTO CONFERENCE VALUES (11, 'Second Conference', 5)");
         }
     }
 
@@ -112,5 +118,39 @@ class RegistrationDAOTest {
         assertThrows(SQLException.class, () -> {
             dao.add(10, 20, "CONFIRMED");
         });
+    }
+
+    @Test
+    void adminSeesAllRegistrations() throws SQLException {
+        assertTrue(dao.getAllRegistrations().isEmpty());
+
+        dao.add(10, 20, "CONFIRMED");
+        dao.add(11, 21, "WAITLISTED");
+
+        List<Registration> registrations = dao.getAllRegistrations();
+
+        assertEquals(2, registrations.size());
+        assertEquals(10, registrations.get(0).getConferenceId());
+        assertEquals(20, registrations.get(0).getUserId());
+        assertEquals("CONFIRMED", registrations.get(0).getStatus());
+        assertEquals(11, registrations.get(1).getConferenceId());
+        assertEquals(21, registrations.get(1).getUserId());
+        assertEquals("WAITLISTED", registrations.get(1).getStatus());
+    }
+
+    @Test
+    void managerChecksConferenceCapacity() throws SQLException {
+        assertEquals(2, dao.getAvailableSpots(10));
+
+        dao.add(10, 20, "CONFIRMED");
+        assertEquals(1, dao.getAvailableSpots(10));
+
+        dao.add(10, 21, "CONFIRMED");
+        assertEquals(0, dao.getAvailableSpots(10));
+
+        dao.add(10, 22, "WAITLISTED");
+        assertEquals(0, dao.getAvailableSpots(10));
+
+        assertThrows(SQLException.class, () -> dao.getAvailableSpots(999));
     }
 }
