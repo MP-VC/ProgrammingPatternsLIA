@@ -1,5 +1,7 @@
 package vanier.com.programmingpatternslia.Model;
 
+import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
+
 public class Conference {
 
     private int id;
@@ -96,5 +98,13 @@ public class Conference {
                 ", end_time='" + end_time + '\'' +
                 ", location='" + location + '\'' +
                 '}';
+    }
+
+    public double getAvailableSeatsPercentage() {
+        ConferenceDAO dao = new ConferenceDAO();
+        int registered = dao.getRegistrationCount(this.id);
+        if (this.capacity == 0) return 0.0;
+
+        return ((double) registered / this.capacity) * 100.0;
     }
 }

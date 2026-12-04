@@ -10,9 +10,15 @@ import java.util.ArrayList;
 
 public class ConferenceDAO {
     private static ConferenceDAO conferenceDAO;
-    String url = DataBaseCore.getUrl();
+    String url;
 
+    public ConferenceDAO() {
+        this.url = DataBaseCore.getUrl();
+    }
 
+    ConferenceDAO(String url) {
+        this.url = url;
+    }
 
     public static ConferenceDAO get() {
         if (!DataBaseCore.isInitialized()) {
@@ -86,14 +92,14 @@ public class ConferenceDAO {
              Statement stmt = con.createStatement()) {
             ResultSet rs = stmt.executeQuery(sql);
             while(rs.next()){
-                int id = rs.getInt("C_ID");
+                int c_id = rs.getInt("C_ID");
                 String title = rs.getString("Title");
                 int capacity = rs.getInt("Capacity");
                 String c_date = rs.getString("C_Date");
                 String start_Time = rs.getString("Start_Time");
                 String end_Time = rs.getString("End_Time");
                 String location = rs.getString("Location");
-                Conference c = new Conference(title,capacity,c_date, start_Time, end_Time, location);
+                Conference c = new Conference(c_id, title,capacity,c_date, start_Time, end_Time, location);
                 conferences.add(c);
             }
         } catch (SQLException e) {
@@ -150,6 +156,26 @@ public class ConferenceDAO {
         return c;
     }
 
+    public int getRegistrationCount(int conferenceId) {
+        String query = "SELECT COUNT(*) FROM REGISTRATION WHERE C_ID = ? AND Status = ?";
+        int count = 0;
 
+        try (Connection conn = DriverManager.getConnection(url);
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+
+            pstmt.setInt(1, conferenceId);
+            pstmt.setString(2, "CONFIRMED");
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    count = rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            e.getMessage();
+        }
+
+        return count;
+    }
 }
 

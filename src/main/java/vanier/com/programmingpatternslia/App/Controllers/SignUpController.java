@@ -5,7 +5,6 @@ import javafx.beans.value.WeakChangeListener;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -181,13 +180,9 @@ public class SignUpController implements LocaleModifier {
         CurrentUser.setEmail(mail);
 
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(
-                    "/vanier/com/programmingpatternslia/UI/UserHome.fxml"));
-
             Stage stage = (Stage) ((Node) event.getSource())
                     .getScene().getWindow();
-            stage.setResizable(true);
-            stage.getScene().setRoot(loader.load());
+            AuthNavigation.openHome(stage);
 
         } catch (IOException e) {
             LOGGER.log(Level.SEVERE, "Unable to load UserHome.fxml", e);
