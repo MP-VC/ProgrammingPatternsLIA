@@ -28,6 +28,10 @@ import java.sql.SQLException;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
+/**
+ * Shows one conference and lets the signed-in user register for it.
+ * The conference list opens this screen by calling {@link #retrieveId(int)}.
+ */
 public class ConfDetailController implements LocaleModifier {
     @FXML
     public TextField titlefield,datefield,startfield,endfield,capacityfield,regisfield;
@@ -42,6 +46,9 @@ public class ConfDetailController implements LocaleModifier {
             (observable, oldLocale, newLocale) -> updateLanguage();
 
     private int selectedId = 0;
+    /**
+     * Applies the current language and keeps the labels updated when it changes.
+     */
     @FXML
     public void initialize() {
         GlobalLocale.currentLocaleProperty().addListener(
@@ -50,6 +57,13 @@ public class ConfDetailController implements LocaleModifier {
         updateLanguage();
     }
 
+    /**
+     * Registers the signed-in user for the conference on screen.
+     * Registration is refused when the user is already registered, the conference is full,
+     * or it overlaps another registration on the same day.
+     *
+     * @param event the Register button action
+     */
     @FXML
     public void registerForConference(ActionEvent event) {
         User user = CurrentUser.getCurrentUser();
@@ -93,6 +107,12 @@ public class ConfDetailController implements LocaleModifier {
         }
     }
 
+    /**
+     * Returns to the conference list in the same window.
+     *
+     * @param event the Back button action
+     * @throws IOException if the conference list screen cannot be loaded
+     */
     @FXML
     public void backToConferences(ActionEvent event) throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource(
@@ -104,6 +124,9 @@ public class ConfDetailController implements LocaleModifier {
         stage.getScene().setRoot(root);
     }
 
+    /**
+     * Replaces the on-screen labels with the text for the current language.
+     */
     @Override
     public void updateLanguage() {
         ResourceBundle bundle = ResourceBundle.getBundle("vanier.com.programmingpatternslia.Internalization.file",GlobalLocale.getCurrentLocale());
@@ -118,11 +141,19 @@ public class ConfDetailController implements LocaleModifier {
         backButton.setText(bundle.getString("button.back"));
     }
 
+    /**
+     * Selects the conference to display and fills the form.
+     *
+     * @param sentId the conference id chosen from the conference list
+     */
     public void retrieveId(int sentId){
         this.selectedId = sentId;
         loadConferenceInfo();
     }
 
+    /**
+     * Loads the selected conference into the title, date, time, capacity, and registration fields.
+     */
     public void loadConferenceInfo(){
         Conference selectedConference = new ConferenceDAO().findByID(selectedId);
         if (selectedConference == null) {

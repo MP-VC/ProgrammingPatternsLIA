@@ -7,7 +7,17 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
+/**
+ * Opens the conference detail screen on its own.
+ * The conference list normally opens that screen itself and passes the selected conference.
+ */
 public class ConfDetailApplication extends Application {
+    /**
+     * Shows the conference detail window.
+     *
+     * @param stage the window supplied by JavaFX
+     * @throws IOException if the detail screen cannot be loaded
+     */
     @Override
     public void start(Stage stage) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(ConfDetailApplication.class.getResource("/vanier/com/programmingpatternslia/UI/ConfDetail.fxml"));

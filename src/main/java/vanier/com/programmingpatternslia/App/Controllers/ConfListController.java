@@ -58,6 +58,13 @@ public class ConfListController {
         loadConferences();
     }
 
+    /**
+     * Opens the detail screen for the conference selected in the table.
+     * Does nothing when no row is selected.
+     *
+     * @param event the View button action
+     * @throws IOException if the detail screen cannot be loaded
+     */
     @FXML
     public void viewConferenceDetails(ActionEvent event) throws IOException {
         Conference selectedConference = conferencesTableView.getSelectionModel().getSelectedItem();
@@ -78,6 +85,14 @@ public class ConfListController {
             stage.setMinHeight(589);
             stage.setScene(new Scene(root, width, height));
             stage.show();
+        }
+        else{
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("No Selection");
+            alert.setHeaderText(null);
+            alert.setContentText("Please select a conference to view");
+            alert.showAndWait();
+
         }
     }
 

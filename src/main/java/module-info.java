@@ -3,8 +3,6 @@ module vanier.com.programmingpatternslia {
     requires javafx.fxml;
     requires java.desktop;
     requires java.sql;
-    requires org.junit.jupiter.api;
-    requires org.junit.jupiter.engine;
     opens vanier.com.programmingpatternslia to javafx.fxml;
     exports vanier.com.programmingpatternslia;
 
@@ -22,8 +20,10 @@ module vanier.com.programmingpatternslia {
 
     exports vanier.com.programmingpatternslia.DataBase.Registration;
 
-    // Lines for testing(jUnit)
-    opens vanier.com.programmingpatternslia.DataBase.Registration to org.junit.platform.commons;
-    opens vanier.com.programmingpatternslia.Model to org.junit.platform.commons;
+    opens vanier.com.programmingpatternslia.DataBase.Registration;
+    opens vanier.com.programmingpatternslia.DataBase.User;
+    opens vanier.com.programmingpatternslia.DataBase.Conference;
+    opens vanier.com.programmingpatternslia.DataBase.Credential;
+    opens vanier.com.programmingpatternslia.Model;
 }
 

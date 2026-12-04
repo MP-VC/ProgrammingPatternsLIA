@@ -4,8 +4,15 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 
+/**
+ * Checks conference dates, times, capacity, and whether two schedules overlap.
+ */
 public class VerifyConfCredentials {
 
+    /**
+     * @param date a date in {@code yyyy-MM-dd} form
+     * @return {@code true} when the date is today or later
+     */
     public static boolean verifyConfDate(String date){
         LocalDate verifyDate;
         try{
@@ -18,6 +25,11 @@ public class VerifyConfCredentials {
         }
     }
 
+    /**
+     * @param startTime a start time in {@code HH:mm} form
+     * @param endTime an end time in {@code HH:mm} form
+     * @return {@code true} when both times parse and the end is not before the start
+     */
     public static boolean verifyConfTime(String startTime, String endTime){
         try {
             LocalTime start = LocalTime.parse(startTime);
@@ -30,6 +42,18 @@ public class VerifyConfCredentials {
         }
     }
 
+    /**
+     * Reports whether two conferences occupy the same day and their times cross.
+     * Conferences on different days do not conflict. A conference that starts when the other ends does not conflict.
+     *
+     * @param date the first conference date, {@code yyyy-MM-dd}
+     * @param startTime the first conference start, {@code HH:mm}
+     * @param endTime the first conference end, {@code HH:mm}
+     * @param otherDate the second conference date, {@code yyyy-MM-dd}
+     * @param otherStart the second conference start, {@code HH:mm}
+     * @param otherEnd the second conference end, {@code HH:mm}
+     * @return {@code true} when the conferences are on the same day and their times overlap
+     */
     public static boolean schedulesConflict(String date, String startTime, String endTime,
                                             String otherDate, String otherStart, String otherEnd) {
         try {
@@ -48,6 +72,10 @@ public class VerifyConfCredentials {
         }
     }
 
+    /**
+     * @param capacity the capacity typed by the user
+     * @return {@code true} when the text is a whole number greater than zero
+     */
     public static boolean verifyCapacity(String capacity){
         try {
            int intCapacity = Integer.parseInt(capacity);

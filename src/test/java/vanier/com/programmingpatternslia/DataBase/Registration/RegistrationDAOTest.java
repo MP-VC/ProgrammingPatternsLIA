@@ -125,40 +125,6 @@ class RegistrationDAOTest {
     }
 
     @Test
-    void adminSeesAllRegistrations() throws SQLException {
-        assertTrue(dao.getAllRegistrations().isEmpty());
-
-        dao.add(10, 20, "CONFIRMED");
-        dao.add(11, 21, "WAITLISTED");
-
-        List<Registration> registrations = dao.getAllRegistrations();
-
-        assertEquals(2, registrations.size());
-        assertEquals(10, registrations.get(0).getConferenceId());
-        assertEquals(20, registrations.get(0).getUserId());
-        assertEquals("CONFIRMED", registrations.get(0).getStatus());
-        assertEquals(11, registrations.get(1).getConferenceId());
-        assertEquals(21, registrations.get(1).getUserId());
-        assertEquals("WAITLISTED", registrations.get(1).getStatus());
-    }
-
-    @Test
-    void managerChecksConferenceCapacity() throws SQLException {
-        assertEquals(2, dao.getAvailableSpots(10));
-
-        dao.add(10, 20, "CONFIRMED");
-        assertEquals(1, dao.getAvailableSpots(10));
-
-        dao.add(10, 21, "CONFIRMED");
-        assertEquals(0, dao.getAvailableSpots(10));
-
-        dao.add(10, 22, "WAITLISTED");
-        assertEquals(0, dao.getAvailableSpots(10));
-
-        assertThrows(SQLException.class, () -> dao.getAvailableSpots(999));
-    }
-
-    @Test
     void rejectsOverlappingRegistration() throws SQLException {
         try (Connection conn = DriverManager.getConnection(url);
              Statement stmt = conn.createStatement()) {

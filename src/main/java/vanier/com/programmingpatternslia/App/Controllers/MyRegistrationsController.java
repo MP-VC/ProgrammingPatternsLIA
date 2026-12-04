@@ -23,6 +23,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Lists the signed-in user's registrations by conference date, earliest first.
+ * Each row shows the conference, date, start, end, and status.
+ */
 public class MyRegistrationsController {
 
     @FXML private Label welcomeText;
@@ -36,6 +40,9 @@ public class MyRegistrationsController {
 
     private final Map<Integer, Conference> conferences = new HashMap<>();
 
+    /**
+     * Builds the registration table and loads the signed-in user's rows.
+     */
     @FXML
     public void initialize() {
         confCol.setCellValueFactory(cell -> {
@@ -124,6 +131,9 @@ public class MyRegistrationsController {
         }
     }
 
+    /**
+     * Deletes the selected registration and removes it from the table.
+     */
     @FXML
     public void handleCancelButton() {
         Registration selected = table.getSelectionModel().getSelectedItem();
