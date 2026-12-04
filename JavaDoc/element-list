@@ -1,0 +1,16 @@
+module:vanier.com.programmingpatternslia
+vanier.com.programmingpatternslia
+vanier.com.programmingpatternslia.App.Application
+vanier.com.programmingpatternslia.App.Controllers
+vanier.com.programmingpatternslia.App.Controllers.CurrentUser
+vanier.com.programmingpatternslia.App.Controllers.Locale
+vanier.com.programmingpatternslia.App.Controllers.ReportsControllers
+vanier.com.programmingpatternslia.DataBase
+vanier.com.programmingpatternslia.DataBase.Conference
+vanier.com.programmingpatternslia.DataBase.Credential
+vanier.com.programmingpatternslia.DataBase.Registration
+vanier.com.programmingpatternslia.DataBase.User
+vanier.com.programmingpatternslia.Error
+vanier.com.programmingpatternslia.Model
+vanier.com.programmingpatternslia.VarEngine
+vanier.com.programmingpatternslia.VarEngine.Animation

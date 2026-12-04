@@ -1,0 +1,1 @@
+moduleSearchIndex = [{"l":"vanier.com.programmingpatternslia"}];updateSearchResults();
