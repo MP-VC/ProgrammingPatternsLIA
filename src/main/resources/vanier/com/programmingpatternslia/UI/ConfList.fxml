@@ -31,9 +31,10 @@
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS" />
                     </columnResizePolicy>
                     <columns>
-                        <TableColumn fx:id="titleCol" minWidth="70.0" prefWidth="150.0" text="Title" />
-                        <TableColumn fx:id="dateCol" minWidth="60.0" prefWidth="87.0" text="Date" />
-                        <TableColumn fx:id="startTimeCol" minWidth="40.0" prefWidth="51.5" text="Start" />
+                  <TableColumn fx:id="idCol" prefWidth="65.0" text="ID" />
+                        <TableColumn fx:id="titleCol" minWidth="70.0" prefWidth="147.5" text="Title" />
+                        <TableColumn fx:id="dateCol" minWidth="60.0" prefWidth="83.0" text="Date" />
+                        <TableColumn fx:id="startTimeCol" minWidth="40.0" prefWidth="55.5" text="Start" />
                         <TableColumn fx:id="endTimeCol" minWidth="40.0" prefWidth="50.5" text="End" />
                         <TableColumn fx:id="capacityCol" minWidth="50.0" prefWidth="57.5" text="Capacity" />
                         <TableColumn fx:id="availableSeatsCol" minWidth="80.0" prefWidth="116.0" text="Available Seats" />

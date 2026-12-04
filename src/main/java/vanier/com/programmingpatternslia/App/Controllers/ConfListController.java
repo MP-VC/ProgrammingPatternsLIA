@@ -1,14 +1,23 @@
 package vanier.com.programmingpatternslia.App.Controllers;
 
+import javafx.application.ConditionalFeature;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
+import javafx.stage.Stage;
 import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
 import vanier.com.programmingpatternslia.Model.Conference;
 
 import javax.swing.*;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 public class ConfListController {
@@ -41,51 +50,89 @@ public class ConfListController {
     @FXML
     private Label homeLabel, confLabel, myRegistrationsLabel, waitingListLabel, profileLabel;
 
-    ConferenceDAO cD = new ConferenceDAO();
+    private ConferenceDAO cD = new ConferenceDAO();
+    private static int selectedId = 0;
 
     @FXML
-    public void searchConferences(ActionEvent event){
-
-    } //We lowkey don't need this
+    public void initialize(){
+        loadConferences();
+    }
 
     @FXML
-    public void viewConferenceDetails(ActionEvent event){
+    public void viewConferenceDetails(ActionEvent event) throws IOException {
+        Conference selectedConference = conferencesTableView.getSelectionModel().getSelectedItem();
+        if(selectedConference != null){
+            selectedId = selectedConference.getId();
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("ConfDetail.fxml"));
+            Parent root = loader.load();
 
+            ConfDetailController detailController = loader.getController();
+            detailController.retrieveId(selectedId);
+
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            stage.setScene(new Scene(root));
+            stage.show();
+        }
     }
 
     @FXML
     public void loadConferences(){
         idCol.setCellValueFactory(new PropertyValueFactory<>("id"));
         titleCol.setCellValueFactory(new PropertyValueFactory<>("title"));
-        dateCol.setCellValueFactory(new PropertyValueFactory<>("date"));
+        dateCol.setCellValueFactory(new PropertyValueFactory<>("c_date"));
         startTimeCol.setCellValueFactory(new PropertyValueFactory<>("start_time"));
         endTimeCol.setCellValueFactory(new PropertyValueFactory<>("end_time"));
         capacityCol.setCellValueFactory(new PropertyValueFactory<>("capacity"));
-
-        //availableSeatsCol.setCellValueFactory(new PropertyValueFactory<>("id"));
         locationCol.setCellValueFactory(new PropertyValueFactory<>("location"));
+
+        // Custom cell factory for available seats percentage column
+        availableSeatsCol.setCellValueFactory(new PropertyValueFactory<>("id")); // or custom property
+        availableSeatsCol.setCellFactory(column -> new TableCell<Conference, Integer>() {
+
+            @Override
+            protected void updateItem(Integer conferenceId, boolean empty) {
+                super.updateItem(conferenceId, empty);
+                if (empty || conferenceId == null) {
+                    setText(null);
+                } else {
+                    Conference conf = getTableView().getItems().get(getIndex());
+                    int registered = cD.getRegistrationCount(conf.getId());
+                    double percentage = (conf.getCapacity() > 0) ? ((double) registered / conf.getCapacity()) * 100 : 0;
+
+                    setText(String.format("%.1f%% (%d/%d)", percentage, registered, conf.getCapacity()));
+                }
+            }
+        });
 
         List<Conference> conferences = cD.getAllConferences();
         conferencesTableView.getItems().setAll(conferences);
     }
 
+    @FXML
+    public void searchConferences(ActionEvent event){
+        String title = searchConfTextField.getText().trim();
 
-    /*@FXML
-    public void changeWindow(MouseEvent event){
-        Labeled clickedControl = (Labeled) event.getSource();
-        String windowLabel = clickedControl.getText();
-
-        switch(windowLabel){
-            case "Home":
-                break;
-            case "Conferences":
-                break;
-            case "My Registrations":
-                break;
-            case "Waiting List":
-                break;
-            case "Profile":
-                break;
+        if (title.isEmpty()) {
+            loadConferences();
+            return;
         }
-    }*/
+
+        List<Conference> allConferences = cD.getAllConferences();
+        List<Conference> matchedConferences = new ArrayList<>();
+
+        for (Conference c : allConferences) {
+            if (c.getTitle().toLowerCase().contains(title.toLowerCase())) {
+                matchedConferences.add(c);
+            }
+        }
+
+        if (matchedConferences.isEmpty()) {
+            conferencesTableView.getItems().clear();
+            searchConfTextField.setText("Could not find conference.");
+        } else {
+            conferencesTableView.getItems().setAll(matchedConferences);
+        }
+    }
+
 }
+
