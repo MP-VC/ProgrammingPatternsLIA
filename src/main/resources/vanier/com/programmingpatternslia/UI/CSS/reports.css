@@ -1,0 +1,20 @@
+.report-content { -fx-padding: 30 26 22 26; -fx-spacing: 10; }
+.report-content .label { -fx-text-fill: #f7eeee; }
+.report-title {
+    -fx-font-family: "Arial Rounded MT Bold";
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 8 0;
+}
+.section-label { -fx-font-weight: bold; -fx-padding: 5 0 0 0; }
+.report-content .text-field, .report-output {
+    -fx-background-color: #21191b;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-color: #674348;
+    -fx-padding: 9;
+    -fx-text-fill: white;
+}
+.report-content .text-field:focused { -fx-border-color: #ff4545; }
+.report-output > .viewport { -fx-background-color: transparent; }
+
