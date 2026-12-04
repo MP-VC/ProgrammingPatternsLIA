@@ -15,6 +15,10 @@ import vanier.com.programmingpatternslia.Model.Registration;
 import vanier.com.programmingpatternslia.Model.User;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +29,7 @@ public class MyRegistrationsController {
     @FXML private Button cancelButton;
     @FXML private TableView<Registration> table;
     @FXML private TableColumn<Registration, String> confCol;
+    @FXML private TableColumn<Registration, String> dateCol;
     @FXML private TableColumn<Registration, String> startCol;
     @FXML private TableColumn<Registration, String> endCol;
     @FXML private TableColumn<Registration, String> statusCol;
@@ -36,6 +41,11 @@ public class MyRegistrationsController {
         confCol.setCellValueFactory(cell -> {
             Conference conf = conferences.get(cell.getValue().getConferenceId());
             return new SimpleStringProperty(conf == null ? "Unknown" : conf.getTitle());
+        });
+
+        dateCol.setCellValueFactory(cell -> {
+            Conference conf = conferences.get(cell.getValue().getConferenceId());
+            return new SimpleStringProperty(conf == null || conf.getC_date() == null ? "" : conf.getC_date());
         });
 
         startCol.setCellValueFactory(cell -> {
@@ -80,10 +90,37 @@ public class MyRegistrationsController {
                 }
             }
 
+            registrations.sort(Comparator
+                    .comparing(this::conferenceDate, Comparator.nullsLast(Comparator.naturalOrder()))
+                    .thenComparing(this::conferenceStart, Comparator.nullsLast(Comparator.naturalOrder())));
             table.getItems().setAll(registrations);
         } catch (SQLException e) {
             table.setPlaceholder(new Label("Could not load your registrations."));
             e.printStackTrace();
+        }
+    }
+
+    private LocalDate conferenceDate(Registration registration) {
+        Conference conference = conferences.get(registration.getConferenceId());
+        if (conference == null || conference.getC_date() == null) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(conference.getC_date());
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+
+    private LocalTime conferenceStart(Registration registration) {
+        Conference conference = conferences.get(registration.getConferenceId());
+        if (conference == null || conference.getStart_time() == null) {
+            return null;
+        }
+        try {
+            return LocalTime.parse(conference.getStart_time());
+        } catch (DateTimeParseException e) {
+            return null;
         }
     }
 

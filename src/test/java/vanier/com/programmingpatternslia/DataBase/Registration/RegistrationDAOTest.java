@@ -4,6 +4,7 @@ package vanier.com.programmingpatternslia.DataBase.Registration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import vanier.com.programmingpatternslia.Error.RegistrationConflictException;
 import vanier.com.programmingpatternslia.Model.Registration;
 
 import java.nio.file.Path;
@@ -40,7 +41,10 @@ class RegistrationDAOTest {
             stmt.execute("CREATE TABLE CONFERENCE (" +
                     "C_ID INTEGER PRIMARY KEY, " +
                     "Title TEXT NOT NULL, " +
-                    "Capacity INTEGER NOT NULL)");
+                    "Capacity INTEGER NOT NULL, " +
+                    "C_Date TEXT, " +
+                    "Start_Time TEXT, " +
+                    "End_Time TEXT)");
 
             stmt.execute("CREATE TABLE REGISTRATION (" +
                     "R_ID INTEGER PRIMARY KEY AUTOINCREMENT, " +
@@ -56,8 +60,8 @@ class RegistrationDAOTest {
             stmt.execute("INSERT INTO USER VALUES (20, 'Test User')");
             stmt.execute("INSERT INTO USER VALUES (21, 'Second User')");
             stmt.execute("INSERT INTO USER VALUES (22, 'Third User')");
-            stmt.execute("INSERT INTO CONFERENCE VALUES (10, 'Test Conference', 2)");
-            stmt.execute("INSERT INTO CONFERENCE VALUES (11, 'Second Conference', 5)");
+            stmt.execute("INSERT INTO CONFERENCE VALUES (10, 'Test Conference', 2, '2026-12-19', '11:10', '13:10')");
+            stmt.execute("INSERT INTO CONFERENCE VALUES (11, 'Second Conference', 5, '2026-12-19', '14:00', '15:00')");
         }
     }
 
@@ -152,5 +156,33 @@ class RegistrationDAOTest {
         assertEquals(0, dao.getAvailableSpots(10));
 
         assertThrows(SQLException.class, () -> dao.getAvailableSpots(999));
+    }
+
+    @Test
+    void rejectsOverlappingRegistration() throws SQLException {
+        try (Connection conn = DriverManager.getConnection(url);
+             Statement stmt = conn.createStatement()) {
+            stmt.execute("INSERT INTO CONFERENCE VALUES (12, 'Overlap Conference', 5, '2026-12-19', '12:00', '14:30')");
+        }
+
+        dao.add(10, 20, "CONFIRMED");
+
+        RegistrationConflictException conflict = assertThrows(RegistrationConflictException.class,
+                () -> dao.add(12, 20, "CONFIRMED"));
+        assertTrue(conflict.getMessage().contains("Test Conference"));
+        assertEquals(1, dao.findByUser(20).size());
+    }
+
+    @Test
+    void allowsOverlapOnADifferentDay() throws SQLException {
+        try (Connection conn = DriverManager.getConnection(url);
+             Statement stmt = conn.createStatement()) {
+            stmt.execute("INSERT INTO CONFERENCE VALUES (13, 'Other Day Conference', 5, '2026-12-15', '12:00', '14:30')");
+        }
+
+        dao.add(10, 20, "CONFIRMED");
+        dao.add(13, 20, "CONFIRMED");
+
+        assertEquals(2, dao.findByUser(20).size());
     }
 }

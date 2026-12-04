@@ -10,10 +10,14 @@ import java.util.ArrayList;
 
 public class ConferenceDAO {
     private static ConferenceDAO conferenceDAO;
-    String url = DataBaseCore.getUrl();
+    String url;
 
     public ConferenceDAO() {
         this.url = DataBaseCore.getUrl();
+    }
+
+    ConferenceDAO(String url) {
+        this.url = url;
     }
 
     public static ConferenceDAO get() {

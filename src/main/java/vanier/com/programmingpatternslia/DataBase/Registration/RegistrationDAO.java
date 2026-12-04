@@ -2,9 +2,13 @@
 package vanier.com.programmingpatternslia.DataBase.Registration;
 
 import vanier.com.programmingpatternslia.DataBase.DataBaseCore;
+import vanier.com.programmingpatternslia.Error.RegistrationConflictException;
 import vanier.com.programmingpatternslia.Model.Registration;
 
 import java.sql.*;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -61,6 +65,7 @@ public class RegistrationDAO {
 
     public void add(int conferenceID, int userID, String status) throws SQLException {
         String value = validStatus(status);
+        assertNoTimeConflict(conferenceID, userID);
 
         String sql = "INSERT INTO REGISTRATION(C_ID, U_ID, Status, WaitingList, WaitingListPosition) VALUES (?, ?, ?, ?, ?)";
 
@@ -78,6 +83,64 @@ public class RegistrationDAO {
         } catch (SQLException e) {
             LOGGER.log(Level.SEVERE, "Could not add registration", e);
             throw e;
+        }
+    }
+
+    private void assertNoTimeConflict(int conferenceID, int userID) throws SQLException {
+        String targetSql = "SELECT C_Date, Start_Time, End_Time FROM CONFERENCE WHERE C_ID = ?";
+        String existingSql = """
+                SELECT c.Title, c.C_Date, c.Start_Time, c.End_Time
+                FROM REGISTRATION r
+                JOIN CONFERENCE c ON c.C_ID = r.C_ID
+                WHERE r.U_ID = ? AND c.C_ID <> ?
+                """;
+
+        try (Connection conn = openConnection()) {
+            String date;
+            String start;
+            String end;
+            try (PreparedStatement target = conn.prepareStatement(targetSql)) {
+                target.setInt(1, conferenceID);
+                try (ResultSet rs = target.executeQuery()) {
+                    if (!rs.next()) {
+                        return;
+                    }
+                    date = rs.getString("C_Date");
+                    start = rs.getString("Start_Time");
+                    end = rs.getString("End_Time");
+                }
+            }
+
+            try (PreparedStatement existing = conn.prepareStatement(existingSql)) {
+                existing.setInt(1, userID);
+                existing.setInt(2, conferenceID);
+                try (ResultSet rs = existing.executeQuery()) {
+                    while (rs.next()) {
+                        if (timesOverlap(date, start, end,
+                                rs.getString("C_Date"), rs.getString("Start_Time"), rs.getString("End_Time"))) {
+                            throw new RegistrationConflictException(
+                                    "This conference overlaps with " + rs.getString("Title")
+                                            + " (" + rs.getString("Start_Time") + " - " + rs.getString("End_Time") + ").");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean timesOverlap(String date, String start, String end,
+                                        String otherDate, String otherStart, String otherEnd) {
+        try {
+            if (!LocalDate.parse(date).equals(LocalDate.parse(otherDate))) {
+                return false;
+            }
+            LocalTime startTime = LocalTime.parse(start);
+            LocalTime endTime = LocalTime.parse(end);
+            LocalTime otherStartTime = LocalTime.parse(otherStart);
+            LocalTime otherEndTime = LocalTime.parse(otherEnd);
+            return startTime.isBefore(otherEndTime) && otherStartTime.isBefore(endTime);
+        } catch (DateTimeParseException | NullPointerException e) {
+            return false;
         }
     }
 
@@ -106,6 +169,56 @@ public class RegistrationDAO {
 
         } catch (SQLException e) {
             LOGGER.log(Level.SEVERE, "Could not find registration", e);
+            throw e;
+        }
+    }
+
+    public List<Registration> getAllRegistrations() throws SQLException {
+        List<Registration> results = new ArrayList<>();
+        String sql = "SELECT * FROM REGISTRATION ORDER BY R_ID";
+
+        try (Connection conn = openConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+
+            while (rs.next()) {
+                results.add(fromResult(rs));
+            }
+
+            return results;
+
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Could not list registrations", e);
+            throw e;
+        }
+    }
+
+    public int getAvailableSpots(int conferenceId) throws SQLException {
+        String sql = """
+                SELECT c.Capacity - (
+                    SELECT COUNT(*)
+                    FROM REGISTRATION r
+                    WHERE r.C_ID = c.C_ID
+                      AND r.Status = 'CONFIRMED'
+                )
+                FROM CONFERENCE c
+                WHERE c.C_ID = ?
+                """;
+
+        try (Connection conn = openConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, conferenceId);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (!rs.next()) {
+                    throw new SQLException("Conference not found: " + conferenceId);
+                }
+                return rs.getInt(1);
+            }
+
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Could not check conference capacity", e);
             throw e;
         }
     }

@@ -30,6 +30,24 @@ public class VerifyConfCredentials {
         }
     }
 
+    public static boolean schedulesConflict(String date, String startTime, String endTime,
+                                            String otherDate, String otherStart, String otherEnd) {
+        try {
+            if (!LocalDate.parse(date).equals(LocalDate.parse(otherDate))) {
+                return false;
+            }
+
+            LocalTime start = LocalTime.parse(startTime);
+            LocalTime end = LocalTime.parse(endTime);
+            LocalTime otherStartTime = LocalTime.parse(otherStart);
+            LocalTime otherEndTime = LocalTime.parse(otherEnd);
+
+            return start.isBefore(otherEndTime) && otherStartTime.isBefore(end);
+        } catch (DateTimeParseException | NullPointerException e) {
+            return false;
+        }
+    }
+
     public static boolean verifyCapacity(String capacity){
         try {
            int intCapacity = Integer.parseInt(capacity);
