@@ -15,6 +15,11 @@ import java.util.Locale;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+/**
+ * Reads and writes conference registrations.
+ * Adding a registration is refused when it overlaps another registration
+ * for the same user on the same day.
+ */
 public class RegistrationDAO {
     private static final Logger LOGGER = Logger.getLogger(RegistrationDAO.class.getName());
     private static RegistrationDAO registrationDAO;
@@ -34,7 +39,11 @@ public class RegistrationDAO {
         return registrationDAO;
     }
 
-    static RegistrationDAO forTesting(String url) {
+    /**
+     * @param url a JDBC URL for a database used only by tests
+     * @return a DAO that reads and writes that database
+     */
+    public static RegistrationDAO forTesting(String url) {
         return new RegistrationDAO(url);
     }
 
@@ -63,6 +72,16 @@ public class RegistrationDAO {
         return value;
     }
 
+    /**
+     * Saves a registration.
+     *
+     * @param conferenceID the conference being joined
+     * @param userID the user joining the conference
+     * @param status {@code CONFIRMED} or {@code WAITLISTED}
+     * @throws SQLException if the registration cannot be saved
+     * @throws vanier.com.programmingpatternslia.Error.RegistrationConflictException
+     *         if this user already has a registration on the same day whose time overlaps
+     */
     public void add(int conferenceID, int userID, String status) throws SQLException {
         String value = validStatus(status);
         assertNoTimeConflict(conferenceID, userID);
@@ -173,6 +192,10 @@ public class RegistrationDAO {
         }
     }
 
+    /**
+     * @return every registration, oldest id first
+     * @throws SQLException if the registrations cannot be read
+     */
     public List<Registration> getAllRegistrations() throws SQLException {
         List<Registration> results = new ArrayList<>();
         String sql = "SELECT * FROM REGISTRATION ORDER BY R_ID";
@@ -193,6 +216,13 @@ public class RegistrationDAO {
         }
     }
 
+    /**
+     * Counts seats that are not taken by a confirmed registration.
+     *
+     * @param conferenceId the conference to check
+     * @return capacity minus the number of confirmed registrations
+     * @throws SQLException if the conference does not exist or the count cannot be read
+     */
     public int getAvailableSpots(int conferenceId) throws SQLException {
         String sql = """
                 SELECT c.Capacity - (
