@@ -11,7 +11,7 @@ import java.io.IOException;
 public class WaitingListApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(SignUpApplication.class.getResource("/vanier/com/programmingpatternslia/UI/WaitingList.fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(WaitingListApplication.class.getResource("/vanier/com/programmingpatternslia/UI/WaitingList.fxml"));
         Scene scene = new Scene(fxmlLoader.load());
         stage.setTitle("Waiting List");
         stage.setScene(scene);
