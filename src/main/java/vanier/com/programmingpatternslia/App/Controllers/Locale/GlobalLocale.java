@@ -5,6 +5,9 @@ import javafx.beans.property.SimpleObjectProperty;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.ResourceBundle;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableMap;
 
 public class GlobalLocale {
     private static final ObjectProperty<Locale> currentLocale =
@@ -12,7 +15,21 @@ public class GlobalLocale {
 
     private static final Map<String, Locale> languages = new LinkedHashMap<>();
 
+    private static final ObservableMap<String, String> texts = FXCollections.observableHashMap();
+
+    public static ObservableMap<String, String> getTexts() {
+        return texts;
+    }
+
+    private static void loadTexts(Locale locale) {
+        ResourceBundle bundle = ResourceBundle.getBundle(
+                "vanier.com.programmingpatternslia.Internalization.file", locale);
+        for (String key : bundle.keySet()) texts.put(key, bundle.getString(key));
+    }
+
     static {
+        loadTexts(currentLocale.get());
+        currentLocale.addListener((observable, oldLocale, locale) -> loadTexts(locale));
         languages.put("English", Locale.CANADA);
         languages.put("Français", Locale.CANADA_FRENCH);
     }

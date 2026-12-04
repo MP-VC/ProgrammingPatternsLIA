@@ -1,56 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import vanier.com.programmingpatternslia.App.Controllers.Locale.*?>
+<?import vanier.com.programmingpatternslia.App.Controllers.*?>
+<?import javafx.scene.control.*?>
 
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.paint.Color?>
-<?import javafx.scene.paint.LinearGradient?>
-<?import javafx.scene.paint.Stop?>
-<?import javafx.scene.text.Font?>
+<?import javafx.scene.layout.*?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="488.0" prefWidth="367.0" style="-fx-background-color: white;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vanier.com.programmingpatternslia.App.Controllers.ReportsControllers.UnregisteredConfReportController">
-   <children>
-      <Label alignment="CENTER" layoutX="28.0" layoutY="14.0" prefHeight="78.0" prefWidth="367.0" style="-fx-background-color: black;" text="Unregistered Conferences Report" textAlignment="CENTER" AnchorPane.bottomAnchor="410.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-         <font>
-            <Font name="System Bold" size="18.0" />
-         </font>
-         <textFill>
-            <LinearGradient endX="1.0" endY="1.0">
-               <stops>
-                  <Stop>
-                     <color>
-                        <Color red="1.0" />
-                     </color>
-                  </Stop>
-                  <Stop offset="0.006711409395973154">
-                     <color>
-                        <Color red="1.0" />
-                     </color>
-                  </Stop>
-                  <Stop offset="1.0">
-                     <color>
-                        <Color red="0.4736842215061188" green="0.15131579339504242" blue="0.15131579339504242" />
-                     </color>
-                  </Stop>
-               </stops>
-            </LinearGradient>
-         </textFill>
-      </Label>
-      <Button fx:id="exitButton" layoutX="343.0" layoutY="2.0" mnemonicParsing="false" onAction="#closeWindow" prefHeight="24.0" prefWidth="24.0" style="-fx-background-color: red;" text="X" AnchorPane.bottomAnchor="464.0" AnchorPane.leftAnchor="343.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-         <font>
-            <Font name="System Bold" size="12.0" />
-         </font>
-      </Button>
-      <Label alignment="CENTER" layoutX="98.0" layoutY="125.0" prefHeight="31.0" prefWidth="174.0" text="Unregistered Conferences:">
-         <font>
-            <Font name="System Bold" size="14.0" />
-         </font>
-      </Label>
-      <ScrollPane layoutX="23.0" layoutY="176.0" prefHeight="253.0" prefWidth="323.0">
-         <content>
-            <AnchorPane fx:id="outputScrollPane" minHeight="0.0" minWidth="0.0" prefHeight="258.0" prefWidth="325.0" />
-         </content>
-      </ScrollPane>
-   </children>
-</AnchorPane>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="vanier.com.programmingpatternslia.App.Controllers.ReportsControllers.UnregisteredConfReportController"
+           prefWidth="906" prefHeight="589" styleClass="animated-background" stylesheets="@../CSS/aniamtedbackground.css">
+    <fx:define><GlobalLocale fx:factory="getTexts" fx:id="texts"/></fx:define>
+    <left><fx:include source="../Sidebar.fxml"/></left>
+    <center>
+        <VBox styleClass="report-content" stylesheets="@../CSS/reports.css">
+            <Label text="${texts['report.unregistered']}" styleClass="report-title" wrapText="true"/>
+
+            <Label text="${texts['button.conferences']}" styleClass="section-label"/>
+            <ScrollPane fitToWidth="true" styleClass="report-output" VBox.vgrow="ALWAYS">
+                <AnchorPane fx:id="outputScrollPane"/>
+            </ScrollPane>
+            <BackButton fx:id="backButton" text="${texts['button.back']}" userData="Reports.fxml" stylesheets="@../CSS/stylizedbutton.css"/>
+        </VBox>
+    </center>
+</BorderPane>

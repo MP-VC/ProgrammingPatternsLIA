@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS USER (
                                     U_ID INTEGER PRIMARY KEY AUTOINCREMENT,
                                     FullName TEXT NOT NULL,
                                     Age INTEGER,
-                                    Role TEXT CHECK(Role IN ('ADMIN', 'PARTICIPANT'))
+                                    Role TEXT NOT NULL DEFAULT 'USER' CHECK(Role IN ('ADMIN', 'USER'))
 );
 
 CREATE TABLE IF NOT EXISTS CREDENTIALS (

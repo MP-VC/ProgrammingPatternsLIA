@@ -60,9 +60,9 @@
                             </font>
                         </Label>
                         <HBox alignment="CENTER_LEFT" prefHeight="32.0" prefWidth="179.0" spacing="15.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
-                     <TextField fx:id="visiblePassField" prefHeight="25.0" prefWidth="217.0" visible="false" />
+                            <TextField fx:id="visiblePassField" visible="false" managed="false" maxWidth="Infinity" prefHeight="32.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" stylesheets="@CSS/passfield.css" HBox.hgrow="ALWAYS" />
                             <PasswordField fx:id="passField" maxWidth="Infinity" prefHeight="32.0" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" stylesheets="@CSS/passfield.css" HBox.hgrow="ALWAYS" />
-                            <Button fx:id="showPassField" minWidth="65.0" mnemonicParsing="false" onAction="#showPassFieldOnClick" onMousePressed="#showPassFieldOnClick" onMouseReleased="#hidePassFieldOnRelease" prefHeight="32.0" stylesheets="@CSS/stylizedbutton.css" text="Show" />
+                            <Button fx:id="showPassField" minWidth="65.0" mnemonicParsing="false" prefHeight="32.0" stylesheets="@CSS/stylizedbutton.css" text="Show" />
                         </HBox>
                     </GridPane>
                     <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="10.0">

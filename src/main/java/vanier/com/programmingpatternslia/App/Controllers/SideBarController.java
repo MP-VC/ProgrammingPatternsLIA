@@ -7,6 +7,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.event.ActionEvent;
 import javafx.scene.Node;
+import vanier.com.programmingpatternslia.App.Controllers.CurrentUser.CurrentUser;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.stage.Stage;
@@ -19,7 +20,7 @@ import java.util.ResourceBundle;
 
 public class SideBarController implements LocaleModifier {
     @FXML
-    public Button profSide, regSide, confSide, waitSide, homeSide;
+    public Button profSide, regSide, confSide, waitSide, homeSide, adminSide;
     @FXML
     public ComboBox<String> langCombo;
 
@@ -28,6 +29,8 @@ public class SideBarController implements LocaleModifier {
 
     @FXML
     public void initialize() {
+        adminSide.setVisible(CurrentUser.isAdmin());
+        adminSide.managedProperty().bind(adminSide.visibleProperty());
         langCombo.setItems(FXCollections.observableArrayList(
                 GlobalLocale.getLanguages().keySet()));
 
@@ -85,12 +88,18 @@ public class SideBarController implements LocaleModifier {
         switchScene(event, "Profile.fxml");
     }
 
+    @FXML
+    public void onAdminButtonClick(ActionEvent event) throws IOException {
+        if (CurrentUser.isAdmin()) switchScene(event, "AdminPanel.fxml");
+    }
+
     @Override
     public void updateLanguage() {
         ResourceBundle bundle = ResourceBundle.getBundle(
                 "vanier.com.programmingpatternslia.Internalization.file",
                 GlobalLocale.getCurrentLocale());
 
+        adminSide.setText(bundle.getString("button.admin"));
         profSide.setText(bundle.getString("button.profile"));
         regSide.setText(bundle.getString("button.myregistrations"));
         confSide.setText(bundle.getString("button.conferences"));

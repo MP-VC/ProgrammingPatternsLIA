@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import vanier.com.programmingpatternslia.App.Controllers.Locale.*?>
+<?import vanier.com.programmingpatternslia.App.Controllers.*?>
 
 <?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
@@ -6,6 +8,7 @@
 <?import javafx.scene.text.*?>
 
 <AnchorPane minHeight="589.0" minWidth="906.0" prefHeight="589.0" prefWidth="906.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vanier.com.programmingpatternslia.App.Controllers.ReportsController">
+    <fx:define><GlobalLocale fx:factory="getTexts" fx:id="texts"/></fx:define>
     <BorderPane styleClass="animated-background" stylesheets="@CSS/aniamtedbackground.css" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
         <left>
             <fx:include fx:id="sidebar" source="Sidebar.fxml" />
@@ -20,27 +23,19 @@
                         <Font name="Arial Rounded MT Bold" size="24.0" />
                     </font>
                 </Label>
-                <HBox alignment="CENTER_LEFT" spacing="12.0">
-                    <Button fx:id="confOverviewButton" maxWidth="Infinity" minHeight="125.0" mnemonicParsing="false" onAction="#openConfOverview" prefHeight="32.0" prefWidth="220.0" stylesheets="@CSS/stylizedbutton.css" text="Conference Overview" HBox.hgrow="ALWAYS" />
-                    <Button fx:id="confParticipantButton" maxWidth="Infinity" minHeight="125.0" mnemonicParsing="false" onAction="#openConfParticipant" prefHeight="32.0" prefWidth="220.0" stylesheets="@CSS/stylizedbutton.css" text="Conference Participant" HBox.hgrow="ALWAYS" />
+                <HBox spacing="12">
+                    <Button fx:id="confOverviewButton" maxWidth="Infinity" minHeight="90" mnemonicParsing="false" onAction="#openConfOverview" prefHeight="105" prefWidth="220" stylesheets="@CSS/stylizedbutton.css" text="Conference Overview" HBox.hgrow="ALWAYS" />
+                    <Button fx:id="confParticipantButton" maxWidth="Infinity" minHeight="90" mnemonicParsing="false" onAction="#openConfParticipant" prefHeight="105" prefWidth="220" stylesheets="@CSS/stylizedbutton.css" text="Conference Participant" HBox.hgrow="ALWAYS" />
                 </HBox>
-                <HBox alignment="CENTER_LEFT" spacing="12.0" />
-                <HBox prefHeight="134.0" prefWidth="699.0">
-                    <HBox prefHeight="152.0" prefWidth="345.0">
-                        <Button fx:id="waitingListButton" maxWidth="Infinity" minHeight="125.0" mnemonicParsing="false" onAction="#openWaitingList" prefHeight="134.0" prefWidth="379.0" stylesheets="@CSS/stylizedbutton.css" text="Waiting-List" />
-                    </HBox>
-                    <HBox prefHeight="134.0" prefWidth="16.0" />
-                    <Button fx:id="participantRegistrationButton" maxWidth="Infinity" minHeight="125.0" mnemonicParsing="false" onAction="#openParticipantRegis" prefHeight="134.0" prefWidth="349.0" stylesheets="@CSS/stylizedbutton.css" text="Participant Registration" />
+                <HBox spacing="12">
+                    <Button fx:id="waitingListButton" maxWidth="Infinity" minHeight="90" mnemonicParsing="false" onAction="#openWaitingList" prefHeight="105" prefWidth="220" stylesheets="@CSS/stylizedbutton.css" text="Waiting-List" HBox.hgrow="ALWAYS" />
+                    <Button fx:id="participantRegistrationButton" maxWidth="Infinity" minHeight="90" mnemonicParsing="false" onAction="#openParticipantRegis" prefHeight="105" prefWidth="220" stylesheets="@CSS/stylizedbutton.css" text="Participant Registration" HBox.hgrow="ALWAYS" />
                 </HBox>
-                <HBox prefHeight="135.0" prefWidth="688.0">
-                    <HBox prefHeight="135.0" prefWidth="341.0">
-                        <Button fx:id="confOccupancyButton" maxWidth="Infinity" minHeight="125.0" mnemonicParsing="false" onAction="#openConfOcc" prefHeight="134.0" prefWidth="367.0" stylesheets="@CSS/stylizedbutton.css" text="Conference Occupancy" />
-                    </HBox>
-                    <HBox prefHeight="135.0" prefWidth="13.0" />
-                    <HBox prefHeight="135.0" prefWidth="343.0">
-                        <Button fx:id="unregisteredConfButton" maxWidth="Infinity" minHeight="125.0" mnemonicParsing="false" onAction="#openUnregConf" prefHeight="152.0" prefWidth="343.0" stylesheets="@CSS/stylizedbutton.css" text="Unregistered Conferences" />
-                    </HBox>
+                <HBox spacing="12">
+                    <Button fx:id="confOccupancyButton" maxWidth="Infinity" minHeight="90" mnemonicParsing="false" onAction="#openConfOcc" prefHeight="105" prefWidth="220" stylesheets="@CSS/stylizedbutton.css" text="Conference Occupancy" HBox.hgrow="ALWAYS" />
+                    <Button fx:id="unregisteredConfButton" maxWidth="Infinity" minHeight="90" mnemonicParsing="false" onAction="#openUnregConf" prefHeight="105" prefWidth="220" stylesheets="@CSS/stylizedbutton.css" text="Unregistered Conferences" HBox.hgrow="ALWAYS" />
                 </HBox>
+                <BackButton fx:id="backButton" text="${texts['button.back']}" userData="AdminPanel.fxml" stylesheets="@CSS/stylizedbutton.css"/>
             </VBox>
         </center>
     </BorderPane>

@@ -1,80 +1,88 @@
 package vanier.com.programmingpatternslia.App.Controllers;
 
 import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.cell.PropertyValueFactory;
+import vanier.com.programmingpatternslia.App.Controllers.CurrentUser.CurrentUser;
 import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
 import vanier.com.programmingpatternslia.DataBase.Registration.RegistrationDAO;
 import vanier.com.programmingpatternslia.Model.Conference;
 import vanier.com.programmingpatternslia.Model.Registration;
+import vanier.com.programmingpatternslia.Model.User;
 
 import java.sql.SQLException;
 import java.util.HashMap;
-
 import java.util.List;
 import java.util.Map;
 
 public class MyRegistrationsController {
-    @FXML
-    public Button cancelButton;
-    @FXML
-    public TableView<Registration> table;
 
-    @FXML
-    public TableColumn<Registration, String> confCol;
+    @FXML private Label welcomeText;
+    @FXML private Button cancelButton;
+    @FXML private TableView<Registration> table;
+    @FXML private TableColumn<Registration, String> confCol;
+    @FXML private TableColumn<Registration, String> startCol;
+    @FXML private TableColumn<Registration, String> endCol;
+    @FXML private TableColumn<Registration, String> statusCol;
 
-    @FXML
-    public TableColumn<Registration, String> startCol;
-
-    @FXML
-    public TableColumn<Registration, String> endCol;
-
-    @FXML
-    public TableColumn<Registration, String> statusCol;
-
-    private final Map<Integer, Conference> conferenceCache = new HashMap<>();
+    private final Map<Integer, Conference> conferences = new HashMap<>();
 
     @FXML
     public void initialize() {
-        confCol.setCellValueFactory(cellData -> {
-            Conference conf = conferenceCache.get(cellData.getValue().getConferenceId());
-            return new SimpleStringProperty(conf != null ? conf.getTitle() : "Unknown");
+        confCol.setCellValueFactory(cell -> {
+            Conference conf = conferences.get(cell.getValue().getConferenceId());
+            return new SimpleStringProperty(conf == null ? "Unknown" : conf.getTitle());
         });
 
-        startCol.setCellValueFactory(cellData -> {
-            Conference conf = conferenceCache.get(cellData.getValue().getConferenceId());
-            return new SimpleStringProperty(conf != null ? conf.getStart_time() : "");
+        startCol.setCellValueFactory(cell -> {
+            Conference conf = conferences.get(cell.getValue().getConferenceId());
+            return new SimpleStringProperty(conf == null ? "" : conf.getStart_time());
         });
 
-        endCol.setCellValueFactory(cellData -> {
-            Conference conf = conferenceCache.get(cellData.getValue().getConferenceId());
-            return new SimpleStringProperty(conf != null ? conf.getEnd_time() : "");
+        endCol.setCellValueFactory(cell -> {
+            Conference conf = conferences.get(cell.getValue().getConferenceId());
+            return new SimpleStringProperty(conf == null ? "" : conf.getEnd_time());
         });
 
-        statusCol.setCellValueFactory(new PropertyValueFactory<>("status"));
+        statusCol.setCellValueFactory(cell ->
+                new SimpleStringProperty(cell.getValue().getStatus()));
 
-        loadUserRegistrations(1);
+        cancelButton.setOnAction(event -> handleCancelButton());
+        cancelButton.disableProperty().bind(
+                table.getSelectionModel().selectedItemProperty().isNull()
+        );
+
+        User user = CurrentUser.getCurrentUser();
+
+        if (user == null) {
+            table.setPlaceholder(new Label("Sign in to view your registrations."));
+            return;
+        }
+
+        welcomeText.setText("My Registrations - " + user.getFullName());
+        table.setPlaceholder(new Label("You have no registrations yet."));
+        loadUserRegistrations(user.getUserId());
     }
 
     private void loadUserRegistrations(int userId) {
         try {
             List<Registration> registrations = RegistrationDAO.get().findByUser(userId);
 
-            for (Registration reg : registrations) {
-                int confId = reg.getConferenceId();
-                if (!conferenceCache.containsKey(confId)) {
-                    Conference conf = ConferenceDAO.get().findByID(confId);
-                    conferenceCache.put(confId, conf);
+            for (Registration registration : registrations) {
+                int conferenceId = registration.getConferenceId();
+                if (!conferences.containsKey(conferenceId)) {
+                    Conference conference = ConferenceDAO.get().findByID(conferenceId);
+                    conferences.put(conferenceId, conference);
                 }
             }
 
-            table.setItems(FXCollections.observableArrayList(registrations));
+            table.getItems().setAll(registrations);
         } catch (SQLException e) {
+            table.setPlaceholder(new Label("Could not load your registrations."));
             e.printStackTrace();
         }
     }
@@ -82,12 +90,18 @@ public class MyRegistrationsController {
     @FXML
     public void handleCancelButton() {
         Registration selected = table.getSelectionModel().getSelectedItem();
-        if (selected == null) return;
+        User user = CurrentUser.getCurrentUser();
+
+        if (selected == null || user == null || selected.getUserId() != user.getUserId()) {
+            return;
+        }
 
         try {
             RegistrationDAO.get().cancelRegistration(selected.getRegistrationId());
             table.getItems().remove(selected);
         } catch (SQLException e) {
+            new Alert(Alert.AlertType.ERROR, "Could not cancel this registration.")
+                    .showAndWait();
             e.printStackTrace();
         }
     }

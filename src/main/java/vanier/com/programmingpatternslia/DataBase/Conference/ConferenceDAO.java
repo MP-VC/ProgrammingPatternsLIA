@@ -12,9 +12,7 @@ public class ConferenceDAO {
     private static ConferenceDAO conferenceDAO;
     String url = DataBaseCore.getUrl();
 
-    private ConferenceDAO() {
-        this.url = DataBaseCore.getUrl();
-    }
+
 
     public static ConferenceDAO get() {
         if (!DataBaseCore.isInitialized()) {

@@ -30,7 +30,7 @@ class UserDAOTest {
                     "U_ID INTEGER PRIMARY KEY AUTOINCREMENT," +
                     "FullName TEXT NOT NULL," +
                     "Age INTEGER," +
-                    "Role TEXT CHECK(Role IN ('ADMIN', 'PARTICIPANT')))");
+                    "Role TEXT NOT NULL DEFAULT 'USER' CHECK(Role IN ('ADMIN', 'USER')))");
             stmt.execute("CREATE TABLE IF NOT EXISTS CREDENTIALS (" +
                     "Cred_ID INTEGER PRIMARY KEY AUTOINCREMENT, " +
                     "U_ID INTEGER UNIQUE, " +
@@ -39,13 +39,13 @@ class UserDAOTest {
                     "FOREIGN KEY (U_ID) REFERENCES USER(U_ID) ON DELETE CASCADE)");
             stmt.execute(
                 "INSERT INTO USER (FullName, Age, Role) " +
-                    "VALUES ('John Doe', 20, 'PARTICIPANT')");
+                    "VALUES ('John Doe', 20, 'USER')");
         }
     }
 
     @Test
     void createUser() throws SQLException {
-        assertDoesNotThrow(() -> dao.createUser("John Doe", 20, "PARTICIPANT"));
+        assertDoesNotThrow(() -> dao.createUser("John Doe", 20, "USER"));
         assertDoesNotThrow(() -> dao.createUser("Jane Doe", 20, "ADMIN"));
         assertNotNull(dao.getUserById(1));
         assertNotNull(dao.getUserById(2));

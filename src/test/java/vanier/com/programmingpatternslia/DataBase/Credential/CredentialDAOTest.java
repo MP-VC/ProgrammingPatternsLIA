@@ -38,7 +38,7 @@ class CredentialDAOTest {
                          "    U_ID INTEGER PRIMARY KEY AUTOINCREMENT,\n" +
                          "    FullName TEXT NOT NULL,\n" +
                          "    Age INTEGER,\n" +
-                         "    Role TEXT CHECK(Role IN ('ADMIN', 'PARTICIPANT'))\n" +
+                         "    Role TEXT NOT NULL DEFAULT 'USER' CHECK(Role IN ('ADMIN', 'USER'))\n" +
                          ")\n");
 
             // Create CREDENTIALS table

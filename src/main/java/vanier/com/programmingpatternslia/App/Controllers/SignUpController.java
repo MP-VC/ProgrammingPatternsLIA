@@ -156,7 +156,7 @@ public class SignUpController implements LocaleModifier {
                 }
 
                 userId = user.createUser(
-                        conn, fname, userAge, "PARTICIPANT");
+                        conn, fname, userAge, "USER");
 
                 credentials.createPassword(
                         conn, userId, mail, pass);
@@ -175,7 +175,7 @@ public class SignUpController implements LocaleModifier {
         }
 
         CurrentUser.setCurrentUser(
-                new User(userId, fname, userAge, "PARTICIPANT"));
+                new User(userId, fname, userAge, "USER"));
 
         CurrentUser.setEmail(mail);
 

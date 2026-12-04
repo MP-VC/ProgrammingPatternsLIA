@@ -27,14 +27,14 @@ public class UserDAO {
         }
     }
     public int createUser(Connection conn, String fullName, int age, String role) throws SQLException {
-        if (age < 0 || age > 100 || (!role.equalsIgnoreCase("ADMIN") && !role.equalsIgnoreCase("PARTICIPANT")))
+        if (age < 0 || age > 100 || (!role.equalsIgnoreCase("ADMIN") && !role.equalsIgnoreCase("USER")))
             throw new UserError("Incorrect age or role");
         String sql = "INSERT INTO USER (FullName, Age, Role) VALUES (?, ?, ?)";
         try (PreparedStatement pstmt = conn.prepareStatement(
                 sql, Statement.RETURN_GENERATED_KEYS)) {
             pstmt.setString(1, fullName);
             pstmt.setInt(2, age);
-            pstmt.setString(3, role);
+            pstmt.setString(3, role.toUpperCase(java.util.Locale.ROOT));
             pstmt.executeUpdate();
             try (ResultSet rs = pstmt.getGeneratedKeys()) {
                 if (rs.next()) return rs.getInt(1);
@@ -83,7 +83,7 @@ public class UserDAO {
         else throw new UserError("User not found");
     }
     public void updateUser(User user) throws SQLException {
-        if (user.getAge() >= 0 && user.getAge() <= 100 && (user.getRole().equalsIgnoreCase("ADMIN") || user.getRole().equalsIgnoreCase("PARTICIPANT"))) {
+        if (user.getAge() >= 0 && user.getAge() <= 100 && (user.getRole().equalsIgnoreCase("ADMIN") || user.getRole().equalsIgnoreCase("USER"))) {
             String sql = "UPDATE USER SET FullName = ?, Age = ?, Role = ? WHERE U_ID = ?";
             try (Connection conn = DriverManager.getConnection(path);
                  PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -127,7 +127,7 @@ public class UserDAO {
             """;
         try (Connection conn = DriverManager.getConnection(path);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, "PARTICIPANT");
+            pstmt.setString(1, "USER");
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
                     User user = new User(

@@ -32,6 +32,15 @@ public class ProfileController extends BasePlateController {
     private User selectedUser = null;
     @FXML
     public void initialize() {
+        visiblePassField.textProperty().bind(passField.textProperty());
+        visiblePassField.setEditable(false);
+        showPassField.armedProperty().addListener((observable, previous, reveal) -> {
+            if (selectedUser != null) return;
+            passField.setManaged(!reveal);
+            passField.setVisible(!reveal);
+            visiblePassField.setManaged(reveal);
+            visiblePassField.setVisible(reveal);
+        });
         GlobalLocale.currentLocaleProperty().addListener(new WeakChangeListener<>(localeListener));
         updateLanguage();
         if (selectedUser != null) loadSelectedUser();
@@ -40,7 +49,9 @@ public class ProfileController extends BasePlateController {
 
     @FXML
     public void updateBTNOnClick() {
-        if (selectedUser == null) return;
+        User user = selectedUser == null ? CurrentUser.getCurrentUser() : selectedUser;
+        if (user == null) return;
+        String password = selectedUser == null ? passField.getText() : "";
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setHeaderText("");
         try {
@@ -50,11 +61,19 @@ public class ProfileController extends BasePlateController {
                 alert.showAndWait();
                 return;
             }
-            selectedUser.setFullName(fnameTXTBox.getText());
-            selectedUser.setAge(age);
-            UserDAO.getInstance().updateUser(selectedUser);
-            CredentialDAO.getInstance().updateEmail(selectedUser.getUserId(),emailTXTBox.getText());
-            alert.setHeaderText("Participant updated successfully!");
+            if (!password.isEmpty() && password.length() < 8) {
+                alert.setHeaderText(GlobalLocale.getTexts().get("profile.passwordLength"));
+                alert.showAndWait();
+                return;
+            }
+            String name = fnameTXTBox.getText().trim();
+            String email = emailTXTBox.getText().trim();
+            CredentialDAO.getInstance().updateProfile(user.getUserId(), name, age, email, password);
+            user.setFullName(name);
+            user.setAge(age);
+            if (selectedUser == null) CurrentUser.setEmail(email);
+            passField.clear();
+            alert.setHeaderText(GlobalLocale.getTexts().get("profile.updated"));
             alert.showAndWait();
         } catch (NumberFormatException e) {
             alert.setHeaderText("Age must be a number.");
@@ -77,17 +96,6 @@ public class ProfileController extends BasePlateController {
     public void addBTNOnClick() {
         ageTXTBox.setText(String.valueOf(Integer.parseInt(ageTXTBox.getText().replaceAll("\\D",""))+1));
     }
-    @FXML
-    public void showPassFieldOnClick() {
-        visiblePassField.setVisible(true);
-        visiblePassField.setText(passField.getText());
-        passField.setVisible(false);
-    }
-    @FXML
-    public void hidePassFieldOnRelease() {
-        passField.setVisible(true);
-        visiblePassField.setVisible(false);
-    }
     @Override
     public void updateLanguage() {
         ResourceBundle bundle = ResourceBundle.getBundle(
@@ -98,14 +106,12 @@ public class ProfileController extends BasePlateController {
         fnameLBL.setText(bundle.getString("textbox.fullname"));
         emailLBL.setText(bundle.getString("textbox.email"));
         ageLBL.setText(bundle.getString("textbox.age"));
-        passLBL.setText(bundle.getString("textbox.password"));
+        passLBL.setText(bundle.getString("profile.newPassword"));
+        passField.setPromptText(bundle.getString("profile.passwordHint"));
         updateBTN.setText(bundle.getString("button.update"));
         backBTN.setText(bundle.getString("button.back"));
         showPassField.setText(bundle.getString("button.show"));
-        if(CurrentUser.getCurrentUser() != null) {
-            fnameTXTBox.setText(CurrentUser.getCurrentUser().getFullName());
-            ageTXTBox.setText(String.valueOf(CurrentUser.getCurrentUser().getAge()));
-        }
+
     }
     public void setSelectedUser(User user, String email) {
         this.selectedUser = user;
