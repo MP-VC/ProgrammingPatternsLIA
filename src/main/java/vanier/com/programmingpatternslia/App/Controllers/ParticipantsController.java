@@ -1,5 +1,7 @@
 package vanier.com.programmingpatternslia.App.Controllers;
 
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -8,14 +10,18 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 import vanier.com.programmingpatternslia.DataBase.User.UserDAO;
 import vanier.com.programmingpatternslia.Model.User;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.Locale;
 import java.util.Map;
+import java.util.ResourceBundle;
 
-public class ParticipantsController {
+public class ParticipantsController implements LocaleModifier {
     @FXML
     private TableView<User> participantsTable;
     @FXML
@@ -25,10 +31,14 @@ public class ParticipantsController {
     @FXML
     public Button editButton, deleteButton;
     @FXML
+    private final ChangeListener<Locale> localeListener = (observable, oldLocale, newLocale) -> updateLanguage();
+
     public void initialize() {
         nameColumn.setCellValueFactory(new PropertyValueFactory<>("fullName"));
         ageColumn.setCellValueFactory(new PropertyValueFactory<>("age"));
         loadParticipants();
+            GlobalLocale.currentLocaleProperty().addListener(new WeakChangeListener<>(localeListener));
+            updateLanguage();
     }
     private void loadParticipants() {
         try {
@@ -88,5 +98,18 @@ public class ParticipantsController {
                 alert.showAndWait();
             }
         }
+    }
+
+    @Override
+    public void updateLanguage() {
+        ResourceBundle bundle = ResourceBundle.getBundle(
+                "vanier.com.programmingpatternslia.Internalization.file",
+                GlobalLocale.getCurrentLocale()
+        );
+        nameColumn.setText(bundle.getString("label.name"));
+        emailColumn.setText(bundle.getString("label.email"));
+        ageColumn.setText(bundle.getString("textbox.age"));
+        editButton.setText(bundle.getString("button.edit"));
+        deleteButton.setText(bundle.getString("button.delete"));
     }
 }
