@@ -23,7 +23,7 @@
                     </font>
                 </Label>
                 <HBox alignment="CENTER_LEFT" spacing="12.0" AnchorPane.leftAnchor="26.0" AnchorPane.rightAnchor="26.0" AnchorPane.topAnchor="72.0">
-                    <TextField fx:id="searchConfTextField" maxWidth="1.7976931348623157E308" minWidth="150.0" onAction="#searchConferences" prefHeight="27.0" promptText="Search Conference" style="-fx-background-color: #0F0C0C; -fx-border-color: #E20000; -fx-border-width: 1; -fx-border-radius: 2; -fx-background-radius: 2;" HBox.hgrow="ALWAYS" />
+                    <TextField fx:id="searchConfTextField" maxWidth="1.7976931348623157E308" minWidth="150.0" onAction="#searchConferences" prefHeight="27.0" promptText="Search Conference" style="-fx-background-color: #0F0C0C; -fx-border-color: #E20000; -fx-border-width: 1; -fx-border-radius: 2; -fx-background-radius: 2; -fx-text-fill: white; -fx-prompt-text-fill: #AAAAAA;" HBox.hgrow="ALWAYS" />
                     <Button fx:id="viewConfButton" maxHeight="27.0" maxWidth="120.0" minHeight="27.0" minWidth="120.0" mnemonicParsing="false" onAction="#viewConferenceDetails" prefHeight="27.0" prefWidth="120.0" stylesheets="@CSS/stylizedbutton.css" text="View" HBox.hgrow="NEVER" />
                 </HBox>
                 <TableView fx:id="conferencesTableView" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="200.0" minWidth="440.0" prefHeight="447.0" prefWidth="633.0" stylesheets="@CSS/table.css" AnchorPane.bottomAnchor="22.0" AnchorPane.leftAnchor="26.0" AnchorPane.rightAnchor="26.0" AnchorPane.topAnchor="107.0">

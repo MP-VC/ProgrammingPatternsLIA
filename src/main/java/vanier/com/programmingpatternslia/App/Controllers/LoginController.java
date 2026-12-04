@@ -5,7 +5,6 @@ import javafx.beans.value.WeakChangeListener;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
@@ -82,12 +81,8 @@ public class LoginController implements LocaleModifier {
             CurrentUser.setCurrentUser(users.getUserByEmail(email));
             CurrentUser.setEmail(email);
 
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(
-                    "/vanier/com/programmingpatternslia/UI/UserHome.fxml"));
-
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setResizable(true);
-            stage.getScene().setRoot(loader.load());
+            AuthNavigation.openHome(stage);
         } else {
             alert.setHeaderText(null);
             alert.setContentText("Invalid Credentials");

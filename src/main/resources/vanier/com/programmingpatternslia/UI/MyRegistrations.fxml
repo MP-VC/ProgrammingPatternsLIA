@@ -37,8 +37,9 @@
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS" />
                     </columnResizePolicy>
                     <columns>
-                        <TableColumn fx:id="confCol" prefWidth="120.0" text="Conference" />
-                        <TableColumn fx:id="startCol" prefWidth="120.0" text="Start" />
+                        <TableColumn fx:id="confCol" prefWidth="160.0" text="Conference" />
+                        <TableColumn fx:id="dateCol" prefWidth="110.0" text="Date" />
+                        <TableColumn fx:id="startCol" prefWidth="90.0" text="Start" />
                         <TableColumn fx:id="endCol" prefWidth="120.0" text="End" />
                         <TableColumn fx:id="statusCol" prefWidth="120.0" text="Status" />
                     </columns>
