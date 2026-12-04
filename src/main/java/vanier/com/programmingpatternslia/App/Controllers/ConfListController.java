@@ -73,6 +73,14 @@ public class ConfListController {
             stage.setScene(new Scene(root));
             stage.show();
         }
+        else{
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("No Selection");
+            alert.setHeaderText(null);
+            alert.setContentText("Please select a conference to view");
+            alert.showAndWait();
+
+        }
     }
 
     @FXML

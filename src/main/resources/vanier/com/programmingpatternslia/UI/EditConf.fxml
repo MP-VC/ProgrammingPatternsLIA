@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+
+<AnchorPane prefHeight="409.0" prefWidth="363.0" styleClass="animated-background" stylesheets="@CSS/aniamtedbackground.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vanier.com.programmingpatternslia.App.Controllers.EditConfController">
+   <children>
+      <Label layoutX="89.0" layoutY="34.0" prefHeight="27.0" prefWidth="186.0" text="Edit Conference" textFill="WHITE">
+         <font>
+            <Font name="Arial Rounded MT Bold" size="23.0" />
+         </font>
+      </Label>
+      <TextField fx:id="oldValueTextField" layoutX="107.0" layoutY="174.0" />
+      <ComboBox fx:id="editComboBox" layoutX="107.0" layoutY="80.0" prefWidth="150.0" />
+      <TextField fx:id="newValueTextField" layoutX="107.0" layoutY="271.0" />
+      <Button fx:id="cancelButton" layoutX="48.0" layoutY="339.0" mnemonicParsing="false" onAction="#cancelUpdate" prefHeight="41.0" prefWidth="73.0" text="Cancel" />
+      <Button fx:id="updateButton" layoutX="242.0" layoutY="339.0" mnemonicParsing="false" onAction="#updateConference" prefHeight="41.0" prefWidth="73.0" text="Update" />
+      <Label layoutX="123.0" layoutY="244.0" prefHeight="27.0" prefWidth="116.0" text="Enter new value:" textFill="WHITE">
+         <font>
+            <Font name="Arial Rounded MT Bold" size="14.0" />
+         </font>
+      </Label>
+   </children>
+</AnchorPane>
