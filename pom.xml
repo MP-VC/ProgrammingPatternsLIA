@@ -44,11 +44,15 @@
   </dependencies>
   <build>
     <plugins>
-      <!-- ADD THIS PLUGIN TO FIX YOUR TEST RUNNER -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.5.2</version>
+        <configuration>
+          <!-- JDK 26 loads junit-platform-commons as a named module and the Surefire
+               launcher as an unnamed module, so the launcher cannot see commons internals. -->
+          <useModulePath>false</useModulePath>
+        </configuration>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

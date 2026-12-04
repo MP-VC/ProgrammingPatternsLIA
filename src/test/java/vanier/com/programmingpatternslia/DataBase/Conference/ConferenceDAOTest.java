@@ -62,12 +62,14 @@ public class ConferenceDAOTest {
     @Test
     public void testFindById(){
         ConferenceDAO cd = new ConferenceDAO();
+        String title = "Find By Id Conference " + System.nanoTime();
+        cd.addConference(new Conference(title, 3, "2026-12-24", "11:05", "12:15", "Vanier College Auditorium"));
 
-        Conference c = new Conference(7,"Computer Science Conference",	3,	"2026-12-24", "11:05", 	"12:15", "Vanier College Auditorium");
-        Conference found = cd.findByID(7);
+        int id = cd.retrieveID(title);
+        Conference found = cd.findByID(id);
+        Conference expected = new Conference(id, title, 3, "2026-12-24", "11:05", "12:15", "Vanier College Auditorium");
 
-        assertEquals(c.toString(), found.toString(), "The two conferences should match.");
-
+        assertEquals(expected.toString(), found.toString(), "The two conferences should match.");
     }
 
     @Test
