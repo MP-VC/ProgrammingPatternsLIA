@@ -1,6 +1,8 @@
 package vanier.com.programmingpatternslia.App.Controllers;
 
 import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -8,6 +10,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import vanier.com.programmingpatternslia.App.Controllers.CurrentUser.CurrentUser;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
 import vanier.com.programmingpatternslia.DataBase.Registration.RegistrationDAO;
 import vanier.com.programmingpatternslia.Model.Conference;
@@ -18,16 +22,13 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Lists the signed-in user's registrations by conference date, earliest first.
  * Each row shows the conference, date, start, end, and status.
  */
-public class MyRegistrationsController {
+public class MyRegistrationsController implements LocaleModifier {
 
     @FXML private Label welcomeText;
     @FXML private Button cancelButton;
@@ -39,6 +40,7 @@ public class MyRegistrationsController {
     @FXML private TableColumn<Registration, String> statusCol;
 
     private final Map<Integer, Conference> conferences = new HashMap<>();
+    private final ChangeListener<Locale> localeListener = (observable, oldLocale, newLocale) -> updateLanguage();
 
     /**
      * Builds the registration table and loads the signed-in user's rows.
@@ -83,6 +85,8 @@ public class MyRegistrationsController {
         welcomeText.setText("My Registrations - " + user.getFullName());
         table.setPlaceholder(new Label("You have no registrations yet."));
         loadUserRegistrations(user.getUserId());
+        GlobalLocale.currentLocaleProperty().addListener(new WeakChangeListener<>(localeListener));
+        updateLanguage();
     }
 
     private void loadUserRegistrations(int userId) {
@@ -151,5 +155,20 @@ public class MyRegistrationsController {
                     .showAndWait();
             e.printStackTrace();
         }
+    }
+
+    @Override
+    public void updateLanguage() {
+        ResourceBundle bundle = ResourceBundle.getBundle(
+                "vanier.com.programmingpatternslia.Internalization.file",
+                GlobalLocale.getCurrentLocale()
+        );
+        welcomeText.setText(bundle.getString("label.welcome"));
+        cancelButton.setText(bundle.getString("button.cancel"));
+        confCol.setText(bundle.getString("button.conferences"));
+        dateCol.setText(bundle.getString("label.date"));
+        startCol.setText(bundle.getString("create.start"));
+        endCol.setText(bundle.getString("create.end"));
+        statusCol.setText(bundle.getString("wait.status"));
     }
 }
