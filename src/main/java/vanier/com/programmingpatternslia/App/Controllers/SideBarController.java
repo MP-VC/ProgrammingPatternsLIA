@@ -11,6 +11,8 @@ import vanier.com.programmingpatternslia.App.Controllers.CurrentUser.CurrentUser
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.stage.Stage;
+import javafx.stage.Window;
+import java.util.List;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 
@@ -20,7 +22,7 @@ import java.util.ResourceBundle;
 
 public class SideBarController implements LocaleModifier {
     @FXML
-    public Button profSide, regSide, confSide, waitSide, homeSide, adminSide;
+    public Button profSide, regSide, confSide, waitSide, homeSide, adminSide, signOutButton;
     @FXML
     public ComboBox<String> langCombo;
 
@@ -99,11 +101,23 @@ public class SideBarController implements LocaleModifier {
                 "vanier.com.programmingpatternslia.Internalization.file",
                 GlobalLocale.getCurrentLocale());
 
+        signOutButton.setText(bundle.getString("button.signout"));
         adminSide.setText(bundle.getString("button.admin"));
         profSide.setText(bundle.getString("button.profile"));
         regSide.setText(bundle.getString("button.myregistrations"));
         confSide.setText(bundle.getString("button.conferences"));
         waitSide.setText(bundle.getString("button.waitinglist"));
         homeSide.setText(bundle.getString("button.home"));
+    }
+    @FXML
+    private void signOut() throws IOException {
+        Stage main = (Stage) signOutButton.getScene().getWindow();
+        while (main.getOwner() instanceof Stage owner) main = owner;
+        AuthNavigation.open(main, "Login.fxml", "button.login");
+        CurrentUser.setCurrentUser(null);
+        CurrentUser.setEmail(null);
+        for (Window window : List.copyOf(Window.getWindows())) {
+            if (window != main && window instanceof Stage) window.hide();
+        }
     }
 }

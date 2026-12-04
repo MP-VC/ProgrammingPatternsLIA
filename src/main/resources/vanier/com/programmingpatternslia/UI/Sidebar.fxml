@@ -4,8 +4,8 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
 <VBox alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="-Infinity" minHeight="155.0" minWidth="-Infinity" prefHeight="400.0" prefWidth="155.0" styleClass="sidebar" stylesheets="@CSS/sidebar.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vanier.com.programmingpatternslia.App.Controllers.SideBarController">
    <ImageView fitHeight="57.0" fitWidth="140.0" pickOnBounds="true" preserveRatio="true">
@@ -17,6 +17,7 @@
    <Button fx:id="waitSide" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#onWaitListButtonClick" textAlignment="CENTER" />
    <Button fx:id="profSide" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#onProfileButtonClick" textAlignment="CENTER" />
    <Region VBox.vgrow="ALWAYS" />
-   <Button fx:id="adminSide" styleClass="admin-link" onAction="#onAdminButtonClick" />
+   <Button fx:id="adminSide" onAction="#onAdminButtonClick" stylesheets="@CSS/stylizedbutton.css" />
+   <Button fx:id="signOutButton" onAction="#signOut" stylesheets="@CSS/stylizedbutton.css" />
    <ComboBox fx:id="langCombo" prefWidth="150.0" promptText="LANG" stylesheets="@CSS/languagecombo.css" />
 </VBox>

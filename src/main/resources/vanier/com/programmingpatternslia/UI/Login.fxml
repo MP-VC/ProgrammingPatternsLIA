@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="297.0" prefWidth="600.0" styleClass="animated-background" stylesheets="@CSS/aniamtedbackground.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vanier.com.programmingpatternslia.App.Controllers.LoginController">
+<AnchorPane prefHeight="366.0" prefWidth="650.0" styleClass="animated-background" stylesheets="@CSS/aniamtedbackground.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vanier.com.programmingpatternslia.App.Controllers.LoginController">
     <ImageView fx:id="backImage" fitHeight="425.0" fitWidth="650.0" pickOnBounds="true" preserveRatio="true">
         <Image url="@../assets/MenuLines.png" />
     </ImageView>
@@ -71,4 +71,5 @@
             </AnchorPane>
         </center>
     </BorderPane>
+    <Button fx:id="switchForm" AnchorPane.leftAnchor="16" AnchorPane.bottomAnchor="14" onAction="#switchFormOnClick" stylesheets="@CSS/stylizedbutton.css" />
 </AnchorPane>
