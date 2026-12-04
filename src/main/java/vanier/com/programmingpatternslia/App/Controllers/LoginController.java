@@ -29,7 +29,7 @@ public class LoginController implements LocaleModifier {
     @FXML
     public PasswordField passfield;
     @FXML
-    public Button Login;
+    public Button Login, switchForm;
     @FXML
     public ComboBox<String> languagecombo;
 
@@ -103,6 +103,11 @@ public class LoginController implements LocaleModifier {
 
         userfield.setPromptText(bundle.getString("textbox.email"));
         passfield.setPromptText(bundle.getString("textbox.password"));
+        switchForm.setText(bundle.getString("button.signup"));
         Login.setText(bundle.getString("button.login"));
+    }
+    @FXML
+    private void switchFormOnClick() throws IOException {
+        AuthNavigation.open((Stage) switchForm.getScene().getWindow(), "SignUp.fxml", "button.signup");
     }
 }

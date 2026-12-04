@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import vanier.com.programmingpatternslia.App.Controllers.Locale.*?>
+<?import vanier.com.programmingpatternslia.App.Controllers.*?>
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
@@ -14,6 +16,7 @@
 <?import javafx.scene.text.Font?>
 
 <AnchorPane minHeight="589.0" minWidth="906.0" prefHeight="589.0" prefWidth="906.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vanier.com.programmingpatternslia.App.Controllers.ConfCreateController">
+    <fx:define><GlobalLocale fx:factory="getTexts" fx:id="texts"/></fx:define>
     <BorderPane styleClass="animated-background" stylesheets="@CSS/aniamtedbackground.css" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
         <left>
             <fx:include fx:id="sidebar" source="Sidebar.fxml" />
@@ -23,7 +26,7 @@
                 <padding>
                     <Insets bottom="22.0" left="26.0" right="26.0" top="30.0" />
                 </padding>
-                <Label fx:id="welcomeText" text="Create Conference" textFill="WHITE">
+                <Label fx:id="welcomeText" text="${texts['create.heading']}" textFill="WHITE">
                     <font>
                         <Font name="Arial Rounded MT Bold" size="24.0" />
                     </font>
@@ -36,18 +39,18 @@
                         <ColumnConstraints minWidth="110.0" />
                         <ColumnConstraints hgrow="ALWAYS" />
                     </columnConstraints>
-                    <Label text="Title" textFill="WHITE" GridPane.rowIndex="0" />
-                    <TextField fx:id="titleTextField" maxWidth="Infinity" prefHeight="30.0" promptText="Title" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                    <Label text="Start Time" textFill="WHITE" GridPane.rowIndex="2" />
-                    <TextField fx:id="startTimeTextField" maxWidth="Infinity" prefHeight="30.0" promptText="Start" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                    <Label text="End Time" textFill="WHITE" GridPane.rowIndex="3" />
-                    <TextField fx:id="endTimeTextField" maxWidth="Infinity" prefHeight="30.0" promptText="End" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                    <Label text="Capacity" textFill="WHITE" GridPane.rowIndex="4" />
-                    <TextField fx:id="capacityTextField" maxWidth="Infinity" prefHeight="30.0" promptText="Capacity" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-               <TextField fx:id="dateTextField" layoutX="165.0" layoutY="85.0" maxWidth="Infinity" prefHeight="30.0" promptText="Date" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-               <Label text="Date" textFill="WHITE" GridPane.rowIndex="1" />
-               <TextField fx:id="locationTextField" maxWidth="Infinity" prefHeight="30.0" promptText="Location" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="8" />
-               <Label text="Location" textFill="WHITE" GridPane.rowIndex="8" />
+                    <Label text="${texts['label.title']}" textFill="WHITE" GridPane.rowIndex="0" />
+                    <TextField fx:id="titleTextField" maxWidth="Infinity" prefHeight="30.0" promptText="${texts['label.title']}" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                    <Label text="${texts['create.start']}" textFill="WHITE" GridPane.rowIndex="2" />
+                    <TextField fx:id="startTimeTextField" maxWidth="Infinity" prefHeight="30.0" promptText="${texts['create.start']}" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                    <Label text="${texts['create.end']}" textFill="WHITE" GridPane.rowIndex="3" />
+                    <TextField fx:id="endTimeTextField" maxWidth="Infinity" prefHeight="30.0" promptText="${texts['create.end']}" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                    <Label text="${texts['label.capacity']}" textFill="WHITE" GridPane.rowIndex="4" />
+                    <TextField fx:id="capacityTextField" maxWidth="Infinity" prefHeight="30.0" promptText="${texts['label.capacity']}" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+               <TextField fx:id="dateTextField" layoutX="165.0" layoutY="85.0" maxWidth="Infinity" prefHeight="30.0" promptText="${texts['label.date']}" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+               <Label text="${texts['label.date']}" textFill="WHITE" GridPane.rowIndex="1" />
+               <TextField fx:id="locationTextField" maxWidth="Infinity" prefHeight="30.0" promptText="${texts['label.location']}" style="-fx-background-color: #0F0C0C; -fx-border-color: #C20000; -fx-background-radius: 5; -fx-border-radius: 5; -fx-text-fill: white;" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+               <Label text="${texts['label.location']}" textFill="WHITE" GridPane.rowIndex="8" />
                     <rowConstraints>
                         <RowConstraints />
                         <RowConstraints />
@@ -64,8 +67,8 @@
                     </rowConstraints>
                 </GridPane>
                 <HBox alignment="CENTER_LEFT" spacing="12.0">
-                    <Button fx:id="cancelConfButton" mnemonicParsing="false" onAction="#cancelConference" prefHeight="32.0" stylesheets="@CSS/stylizedbutton.css" text="Cancel" />
-                    <Button fx:id="createConfButton" mnemonicParsing="false" onAction="#createConference" prefHeight="32.0" stylesheets="@CSS/stylizedbutton.css" text="Create" />
+                    <BackButton fx:id="backButton" text="${texts['button.back']}" userData="AdminPanel.fxml" stylesheets="@CSS/stylizedbutton.css"/>
+                    <Button fx:id="createConfButton" mnemonicParsing="false" onAction="#createConference" prefHeight="32.0" stylesheets="@CSS/stylizedbutton.css" text="${texts['button.create']}" />
                 </HBox>
             </VBox>
         </center>

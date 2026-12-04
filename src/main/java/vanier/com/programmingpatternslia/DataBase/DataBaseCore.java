@@ -58,7 +58,9 @@ public class DataBaseCore {
 
                 try {
                     executeSqlFile(conn, "schema.sql");
-                    executeSqlFile(conn, "seed.sql");
+                    migrateUserRoles(conn);
+                    //Uncomment this fella below to repopulate seed - Dan
+                    //executeSqlFile(conn, "seed.sql");
 
                     conn.commit();
                     initialize = true;
@@ -75,6 +77,19 @@ public class DataBaseCore {
             LOGGER.log(Level.SEVERE, "Database initialization failed", e);
             throw new IllegalStateException(
                     "Database initialization failed", e);
+        }
+    }
+
+    private static void migrateUserRoles(Connection conn) throws SQLException {
+        try (Statement stmt = conn.createStatement()) {
+            try (ResultSet rs = stmt.executeQuery(
+                    "SELECT sql FROM sqlite_schema WHERE name = 'USER' COLLATE NOCASE AND type = 'table'")) {
+                if (!rs.next() || !rs.getString(1).contains("'PARTICIPANT'")) return;
+            }
+            stmt.executeUpdate("ALTER TABLE USER RENAME COLUMN Role TO PreviousRole");
+            stmt.executeUpdate("ALTER TABLE USER ADD COLUMN Role TEXT NOT NULL DEFAULT 'USER' CHECK(Role IN ('ADMIN', 'USER'))");
+            stmt.executeUpdate("UPDATE USER SET Role = 'ADMIN' WHERE PreviousRole = 'ADMIN'");
+            stmt.executeUpdate("ALTER TABLE USER DROP COLUMN PreviousRole");
         }
     }
 

@@ -28,7 +28,7 @@ import java.util.logging.Logger;
 public class SignUpController implements LocaleModifier {
 
     @FXML
-    public Button Login;
+    public Button Login, switchForm;
     @FXML
     public PasswordField passfield, passcheckfield;
     @FXML
@@ -96,6 +96,7 @@ public class SignUpController implements LocaleModifier {
         agefield.setPromptText(bundle.getString("textbox.age"));
         passfield.setPromptText(bundle.getString("textbox.password"));
         passcheckfield.setPromptText(bundle.getString("textbox.passwordcheck"));
+        switchForm.setText(bundle.getString("button.login"));
         Login.setText(bundle.getString("button.signup"));
     }
 
@@ -156,7 +157,7 @@ public class SignUpController implements LocaleModifier {
                 }
 
                 userId = user.createUser(
-                        conn, fname, userAge, "PARTICIPANT");
+                        conn, fname, userAge, "USER");
 
                 credentials.createPassword(
                         conn, userId, mail, pass);
@@ -175,7 +176,7 @@ public class SignUpController implements LocaleModifier {
         }
 
         CurrentUser.setCurrentUser(
-                new User(userId, fname, userAge, "PARTICIPANT"));
+                new User(userId, fname, userAge, "USER"));
 
         CurrentUser.setEmail(mail);
 
@@ -213,5 +214,9 @@ public class SignUpController implements LocaleModifier {
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
+    }
+    @FXML
+    private void switchFormOnClick() throws IOException {
+        AuthNavigation.open((Stage) switchForm.getScene().getWindow(), "Login.fxml", "button.login");
     }
 }

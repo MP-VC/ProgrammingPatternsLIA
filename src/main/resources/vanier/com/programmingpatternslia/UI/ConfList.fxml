@@ -13,11 +13,11 @@
 <AnchorPane fx:id="ConferenceListAnchorPane" minHeight="589.0" minWidth="906.0" prefHeight="589.0" prefWidth="906.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vanier.com.programmingpatternslia.App.Controllers.ConfListController">
     <BorderPane minHeight="196.0" minWidth="500.0" prefHeight="589.0" prefWidth="906.0" styleClass="animated-background" stylesheets="@CSS/aniamtedbackground.css" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
         <left>
-            <fx:include fx:id="sidebar" source="Sidebar.fxml" />
+            <fx:include source="Sidebar.fxml" />
         </left>
         <center>
             <AnchorPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="196.0" minWidth="260.0" prefHeight="589.0" prefWidth="751.0">
-                <Label text="Conference List" textFill="WHITE" AnchorPane.leftAnchor="26.0" AnchorPane.topAnchor="31.0">
+                <Label fx:id="conflistLBL" text="Conference List" textFill="WHITE" AnchorPane.leftAnchor="26.0" AnchorPane.topAnchor="31.0">
                     <font>
                         <Font name="Arial Rounded MT Bold" size="24.0" />
                     </font>

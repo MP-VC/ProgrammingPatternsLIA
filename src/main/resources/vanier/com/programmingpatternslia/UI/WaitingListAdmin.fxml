@@ -18,7 +18,7 @@
                 <padding>
                     <Insets top="30.0" right="26.0" bottom="22.0" left="26.0"/>
                 </padding>
-                <Label fx:id="welcomeText" text="Waiting List" textFill="WHITE">
+                <Label fx:id="WaitingList" text="Waiting List" textFill="WHITE">
                     <font>
                         <Font name="Arial Rounded MT Bold" size="24.0"/>
                     </font>
@@ -28,14 +28,14 @@
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
                     </columnResizePolicy>
                     <columns>
-                        <TableColumn text="Position" prefWidth="120.0"/>
-                        <TableColumn text="Participant" prefWidth="120.0"/>
-                        <TableColumn text="Status" prefWidth="120.0"/>
+                        <TableColumn fx:id="Position" text="Position" prefWidth="120.0"/>
+                        <TableColumn fx:id="Participant" text="Participant" prefWidth="120.0"/>
+                        <TableColumn fx:id="Status" text="Status" prefWidth="120.0"/>
                     </columns>
                 </TableView>
                 <HBox alignment="CENTER_LEFT" spacing="12.0">
-                    <Button mnemonicParsing="false" prefHeight="32.0" stylesheets="@CSS/stylizedbutton.css" text="Promote"/>
-                    <Button mnemonicParsing="false" prefHeight="32.0" stylesheets="@CSS/stylizedbutton.css" text="Skip"/>
+                    <Button fx:id="Promote" mnemonicParsing="false" prefHeight="32.0" stylesheets="@CSS/stylizedbutton.css" text="Promote"/>
+                    <Button fx:id="Skip" mnemonicParsing="false" prefHeight="32.0" stylesheets="@CSS/stylizedbutton.css" text="Skip"/>
                 </HBox>
             </VBox>
         </center>

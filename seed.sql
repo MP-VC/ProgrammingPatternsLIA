@@ -72,3 +72,20 @@ WHERE c.Title = 'Artificial Intelligence Conference'
     SELECT 1 FROM REGISTRATION r
     WHERE r.C_ID = c.C_ID AND r.U_ID = u.U_ID
 );
+
+/* USER demo: user@example.test | UserDemo1 */
+INSERT INTO USER (FullName, Age, Role)
+SELECT 'Demo User', 20, 'USER'
+WHERE NOT EXISTS (SELECT 1 FROM CREDENTIALS WHERE Email = 'user@example.test')
+  AND NOT EXISTS (
+      SELECT 1 FROM USER u WHERE u.FullName = 'Demo User' AND u.Role = 'USER'
+      AND NOT EXISTS (SELECT 1 FROM CREDENTIALS c WHERE c.U_ID = u.U_ID)
+  );
+
+INSERT INTO CREDENTIALS (U_ID, Email, Password)
+SELECT u.U_ID, 'user@example.test', 'P19103361571000'
+FROM USER u
+WHERE u.FullName = 'Demo User' AND u.Role = 'USER'
+  AND NOT EXISTS (SELECT 1 FROM CREDENTIALS c WHERE c.U_ID = u.U_ID)
+  AND NOT EXISTS (SELECT 1 FROM CREDENTIALS WHERE Email = 'user@example.test')
+ORDER BY u.U_ID LIMIT 1;

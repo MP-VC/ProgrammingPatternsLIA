@@ -8,7 +8,7 @@ public class User {
     private int age;
     private String role;
     public User(int userId, String fullName, int age, String role) {
-       if((age >= 0 && age <= 100) && (role.equalsIgnoreCase("ADMIN") || role.equalsIgnoreCase("PARTICIPANT"))) {
+       if((age >= 0 && age <= 100) && (role.equalsIgnoreCase("ADMIN") || role.equalsIgnoreCase("USER"))) {
            this.userId = userId;
            this.fullName = fullName;
            this.age = age;
@@ -29,7 +29,7 @@ public class User {
         return role;
     }
     public void setRole(String role) {
-        if(role.equalsIgnoreCase("ADMIN") || role.equalsIgnoreCase("PARTICIPANT")) this.role = role;
+        if(role.equalsIgnoreCase("ADMIN") || role.equalsIgnoreCase("USER")) this.role = role.toUpperCase(java.util.Locale.ROOT);
         else throw new UserError("Incorrect role");
     }
 }

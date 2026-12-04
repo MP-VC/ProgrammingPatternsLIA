@@ -5,10 +5,8 @@ import javafx.beans.value.WeakChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.stage.Stage;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 
@@ -43,41 +41,40 @@ public class ReportsController implements LocaleModifier {
         adminRepLBL.setText(bundle.getString("label.adminreport"));
     }
 
-    //todo need to link to correct fxml
-    @FXML
-    private void openConfOverview(ActionEvent actionEvent) throws IOException{
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/vanier/com/programmingpatternslia/UI/ConfCreate.fxml"));
-        Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
-        stage.getScene().setRoot(loader.load());
+    private void openReport(ActionEvent event, String filename) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                "/vanier/com/programmingpatternslia/UI/ReportsUI/" + filename));
+        ((Button) event.getSource()).getScene().setRoot(loader.load());
     }
+
     @FXML
-    private void openConfParticipant(ActionEvent actionEvent) throws IOException{
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/vanier/com/programmingpatternslia/UI/ConfCreate.fxml"));
-        Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
-        stage.getScene().setRoot(loader.load());
+    private void openConfOverview(ActionEvent event) throws IOException {
+        openReport(event, "ConfOverviewReport.fxml");
     }
+
     @FXML
-    private void openWaitingList(ActionEvent actionEvent) throws IOException{
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/vanier/com/programmingpatternslia/UI/WaitingList.fxml"));
-        Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
-        stage.getScene().setRoot(loader.load());
+    private void openConfParticipant(ActionEvent event) throws IOException {
+        openReport(event, "ConfParticipationReport.fxml");
     }
+
     @FXML
-    private void openParticipantRegis(ActionEvent actionEvent) throws IOException{
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/vanier/com/programmingpatternslia/UI/ConfCreate.fxml"));
-        Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
-        stage.getScene().setRoot(loader.load());
+    private void openWaitingList(ActionEvent event) throws IOException {
+        openReport(event, "WaitingListReport.fxml");
     }
+
     @FXML
-    private void openConfOcc(ActionEvent actionEvent) throws IOException{
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/vanier/com/programmingpatternslia/UI/ConfCreate.fxml"));
-        Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
-        stage.getScene().setRoot(loader.load());
+    private void openParticipantRegis(ActionEvent event) throws IOException {
+        openReport(event, "ParticipantRegistrationReport.fxml");
     }
+
     @FXML
-    private void openUnregConf(ActionEvent actionEvent) throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/vanier/com/programmingpatternslia/UI/ConfCreate.fxml"));
-        Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
-        stage.getScene().setRoot(loader.load());
+    private void openConfOcc(ActionEvent event) throws IOException {
+        openReport(event, "ConfOccupancyReport.fxml");
+    }
+
+    @FXML
+    private void openUnregConf(ActionEvent event) throws IOException {
+        openReport(event, "UnregisteredConfReport.fxml");
     }
 }
+

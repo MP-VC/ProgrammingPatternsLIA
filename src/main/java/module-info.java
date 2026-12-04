@@ -14,6 +14,9 @@ module vanier.com.programmingpatternslia {
     exports vanier.com.programmingpatternslia.App.Controllers;
     opens vanier.com.programmingpatternslia.App.Controllers to javafx.fxml;
 
+    opens vanier.com.programmingpatternslia.App.Controllers.Locale to javafx.fxml;
+    opens vanier.com.programmingpatternslia.App.Controllers.ReportsControllers to javafx.fxml;
+
     exports vanier.com.programmingpatternslia.Model;
     exports vanier.com.programmingpatternslia.DataBase;
 
@@ -23,3 +26,4 @@ module vanier.com.programmingpatternslia {
     opens vanier.com.programmingpatternslia.DataBase.Registration to org.junit.platform.commons;
     opens vanier.com.programmingpatternslia.Model to org.junit.platform.commons;
 }
+
