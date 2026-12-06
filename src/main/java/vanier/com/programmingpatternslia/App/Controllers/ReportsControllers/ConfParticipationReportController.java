@@ -5,8 +5,6 @@ import javafx.beans.value.WeakChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
-import javafx.stage.Stage;
-import vanier.com.programmingpatternslia.App.Application.Reports;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
 import vanier.com.programmingpatternslia.DataBase.Registration.RegistrationDAO;
@@ -22,7 +20,7 @@ import java.util.OptionalInt;
 /**
  * Lists the confirmed participants for the conference id typed into the field.
  */
-public class ConfParticipationReportController implements Reports {
+public class ConfParticipationReportController{
 
     @FXML
     private TextField searchIdTextField;
@@ -72,13 +70,5 @@ public class ConfParticipationReportController implements Reports {
         } catch (SQLException e) {
             ReportOutput.show(outputScrollPane, List.of(ReportOutput.text("report.lookupFailed")));
         }
-    }
-
-    @Override
-    public void setStage(Stage stage) {
-    }
-
-    @Override
-    public void openWindow(String[] args) {
     }
 }

@@ -26,7 +26,7 @@ public class EditConfController {
     private TextField oldValueTextField, newValueTextField;
 
     @FXML
-    private Button cancelButton, updateButton;
+    private Button exitButton, updateButton;
 
     @FXML
     public void initialize() {
@@ -47,12 +47,10 @@ public class EditConfController {
             String newValue = "";
             switch(value){
                 case "Title":
-                    oldValueTextField.setText(conf.getTitle());
                     newValue = newValueTextField.getText();
                     cD.updateConference(conf.getId(), "title", newValue);
                     break;
                 case "Date":
-                    oldValueTextField.setText(conf.getC_date());
                     newValue = newValueTextField.getText();
                    if(VerifyConfCredentials.verifyConfDate(newValue)){
                        cD.updateConference(conf.getId(), "c_date", newValue);
@@ -63,7 +61,6 @@ public class EditConfController {
                    }
                     break;
                 case "Start Time":
-                    oldValueTextField.setText(conf.getStart_time());
                     newValue = newValueTextField.getText();
                     if(VerifyConfCredentials.verifyConfTime(newValue, conf.getEnd_time())){
                         cD.updateConference(conf.getId(), "start_time", newValue);
@@ -74,7 +71,6 @@ public class EditConfController {
                     }
                     break;
                 case "End Time":
-                    oldValueTextField.setText(conf.getEnd_time());
                     newValue = newValueTextField.getText();
                     if(VerifyConfCredentials.verifyConfTime(conf.getStart_time(), newValue)){
                         cD.updateConference(conf.getId(), "end_time", newValue);
@@ -85,7 +81,6 @@ public class EditConfController {
                     }
                     break;
                 case "Capacity":
-                    oldValueTextField.setText(String.valueOf(conf.getCapacity()));
                     newValue = newValueTextField.getText();
                     if(VerifyConfCredentials.verifyCapacity(newValue)){
                         cD.updateConference(conf.getId(), "capacity", newValue);
@@ -97,7 +92,6 @@ public class EditConfController {
 
                     break;
                 case "Location":
-                    oldValueTextField.setText(String.valueOf(conf.getLocation()));
                     newValue = newValueTextField.getText();
                     if(VerifyConfCredentials.verifyCapacity(newValue)){
                         cD.updateConference(conf.getId(), "location", newValue);
@@ -119,11 +113,48 @@ public class EditConfController {
     }
 
     @FXML
-    public void cancelUpdate(ActionEvent event) throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("ConfManagement.fxml"));
+    public void exitUpdate(ActionEvent event) throws IOException {
+        // Change to absolute path pointing to the UI folder
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                "/vanier/com/programmingpatternslia/UI/ConfManagement.fxml"));
         Parent root = loader.load();
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         stage.setScene(new Scene(root));
         stage.show();
+    }
+
+    @FXML
+    private void setPreviousValueText(ActionEvent event){
+        String value = editComboBox.getSelectionModel().getSelectedItem();
+        if(value!=null){
+            String newValue = "";
+            switch(value){
+                case "Title":
+                    oldValueTextField.setText(conf.getTitle());
+                    break;
+                case "Date":
+                    oldValueTextField.setText(conf.getC_date());
+                    break;
+                case "Start Time":
+                    oldValueTextField.setText(conf.getStart_time());
+                    break;
+                case "End Time":
+                    oldValueTextField.setText(conf.getEnd_time());
+                    break;
+                case "Capacity":
+                    oldValueTextField.setText(String.valueOf(conf.getCapacity()));
+                    break;
+                case "Location":
+                    oldValueTextField.setText(String.valueOf(conf.getLocation()));
+                    break;
+            }
+        }
+        else {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Select a field to edit");
+            alert.setHeaderText(null);
+            alert.setContentText("To edit the conference, select a field.");
+            alert.showAndWait();
+        }
     }
 }

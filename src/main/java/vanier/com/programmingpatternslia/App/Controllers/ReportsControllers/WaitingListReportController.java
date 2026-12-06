@@ -5,8 +5,6 @@ import javafx.beans.value.WeakChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
-import javafx.stage.Stage;
-import vanier.com.programmingpatternslia.App.Application.Reports;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
 import vanier.com.programmingpatternslia.DataBase.Registration.RegistrationDAO;
@@ -21,7 +19,7 @@ import java.util.OptionalInt;
 /**
  * Lists the waiting list for the conference id typed into the field.
  */
-public class WaitingListReportController implements Reports {
+public class WaitingListReportController{
 
     @FXML
     private TextField searchIdTextField;
@@ -73,13 +71,5 @@ public class WaitingListReportController implements Reports {
         } catch (SQLException e) {
             ReportOutput.show(outputScrollPane, List.of(ReportOutput.text("report.lookupFailed")));
         }
-    }
-
-    @Override
-    public void setStage(Stage stage) {
-    }
-
-    @Override
-    public void openWindow(String[] args) {
     }
 }

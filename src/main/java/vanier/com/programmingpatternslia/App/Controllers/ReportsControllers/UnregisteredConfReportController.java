@@ -4,8 +4,6 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.WeakChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.layout.AnchorPane;
-import javafx.stage.Stage;
-import vanier.com.programmingpatternslia.App.Application.Reports;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
 import vanier.com.programmingpatternslia.DataBase.Registration.RegistrationDAO;
@@ -19,7 +17,7 @@ import java.util.Locale;
 /**
  * Lists conferences that have no registrations at all.
  */
-public class UnregisteredConfReportController implements Reports {
+public class UnregisteredConfReportController{
 
     @FXML
     private AnchorPane outputScrollPane;
@@ -56,13 +54,5 @@ public class UnregisteredConfReportController implements Reports {
         } catch (SQLException e) {
             ReportOutput.show(outputScrollPane, List.of(ReportOutput.text("report.lookupFailed")));
         }
-    }
-
-    @Override
-    public void setStage(Stage stage) {
-    }
-
-    @Override
-    public void openWindow(String[] args) {
     }
 }

@@ -5,8 +5,6 @@ import javafx.beans.value.WeakChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
-import javafx.stage.Stage;
-import vanier.com.programmingpatternslia.App.Application.Reports;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
 import vanier.com.programmingpatternslia.DataBase.Registration.RegistrationDAO;
@@ -24,7 +22,7 @@ import java.util.OptionalInt;
 /**
  * Lists the conferences registered to the participant id typed into the field.
  */
-public class ParticipantRegistrationReportController implements Reports {
+public class ParticipantRegistrationReportController{
 
     @FXML
     private TextField searchParticipantTextField;
@@ -96,13 +94,5 @@ public class ParticipantRegistrationReportController implements Reports {
             }
         }
         return "";
-    }
-
-    @Override
-    public void setStage(Stage stage) {
-    }
-
-    @Override
-    public void openWindow(String[] args) {
     }
 }

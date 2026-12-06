@@ -47,7 +47,6 @@ public class ConfManagementController {
     private Label confyRenceLabel,homeLabel, confLabel, myRegistrationsLabel, waitingListLabel, profileLabel;
 
     private ConferenceDAO cD = new ConferenceDAO();
-    private static int selectedId = 0;
 
     @FXML
     public void initialize(){
@@ -58,20 +57,30 @@ public class ConfManagementController {
     public void viewConferenceDetails(ActionEvent event) throws IOException {
         Conference selectedConference = conferencesTableView.getSelectionModel().getSelectedItem();
         if(selectedConference != null){
-            selectedId = selectedConference.getId();
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("ConfDetail.fxml"));
+            int selectedId = selectedConference.getId();
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                    "/vanier/com/programmingpatternslia/UI/ConfDetail.fxml"));
             Parent root = loader.load();
 
             ConfDetailController detailController = loader.getController();
             detailController.retrieveId(selectedId);
 
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
+            double width = Math.max(stage.getScene().getWidth(), 906);
+            double height = Math.max(stage.getScene().getHeight(), 589);
+            stage.setResizable(true);
+            stage.setMinWidth(906);
+            stage.setMinHeight(589);
+            stage.setScene(new Scene(root, width, height));
             stage.show();
         }
-        else {
-            showAlert("No Selection", "Please select a conference to edit.", Alert.AlertType.WARNING);
-            return;
+        else{
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("No Selection");
+            alert.setHeaderText(null);
+            alert.setContentText("Please select a conference to view");
+            alert.showAndWait();
+
         }
     }
 
@@ -140,7 +149,9 @@ public class ConfManagementController {
             showAlert("No Selection", "Please select a conference to edit.", Alert.AlertType.WARNING);
             return;
         }
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("EditConf.fxml"));
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                "/vanier/com/programmingpatternslia/UI/EditConf.fxml"));
         Parent root = loader.load();
 
         EditConfController editController = loader.getController();
