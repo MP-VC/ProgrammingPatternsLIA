@@ -5,8 +5,6 @@ import javafx.beans.value.WeakChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
-import vanier.com.programmingpatternslia.App.Application.Reports;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
 import vanier.com.programmingpatternslia.Model.Conference;
@@ -17,7 +15,7 @@ import java.util.OptionalInt;
 /**
  * Shows the saved details for the conference id typed into the field.
  */
-public class ConfOverviewReportController implements Reports {
+public class ConfOverviewReportController{
 
     @FXML
     private TextField searchIdTextField;
@@ -73,11 +71,4 @@ public class ConfOverviewReportController implements Reports {
         return label + ": " + shown;
     }
 
-    @Override
-    public void setStage(Stage stage) {
-    }
-
-    @Override
-    public void openWindow(String[] args) {
-    }
 }

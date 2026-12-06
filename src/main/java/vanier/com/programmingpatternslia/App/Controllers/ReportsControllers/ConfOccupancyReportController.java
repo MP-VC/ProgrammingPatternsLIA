@@ -5,8 +5,6 @@ import javafx.beans.value.WeakChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
-import vanier.com.programmingpatternslia.App.Application.Reports;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
 import vanier.com.programmingpatternslia.Model.Conference;
@@ -17,7 +15,7 @@ import java.util.OptionalInt;
 /**
  * Shows how full one conference is: confirmed seats out of capacity, as a percentage.
  */
-public class ConfOccupancyReportController implements Reports {
+public class ConfOccupancyReportController {
 
     @FXML
     private TextField searchIdTextField;
@@ -59,13 +57,5 @@ public class ConfOccupancyReportController implements Reports {
                 + String.format(ReportOutput.text("report.seats"), confirmed, conference.getCapacity())
                 + "\n"
                 + percent + "%");
-    }
-
-    @Override
-    public void setStage(Stage stage) {
-    }
-
-    @Override
-    public void openWindow(String[] args) {
     }
 }

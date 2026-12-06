@@ -16,14 +16,14 @@ public class EditConfApplication extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-
-      FXMLLoader fxmlLoader = new FXMLLoader(SignUpApplication.class.getResource("/vanier/com/programmingpatternslia/UI/EditConf.fxml"));
-      Scene scene = new Scene(fxmlLoader.load());
-      stage.setTitle("Base");
-      stage.setScene(scene);
-      stage.setResizable(false);
-      DataBaseCore.StartUp();
-      stage.show();
-
+        // Use the absolute path starting with '/' to locate the FXML file
+        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource(
+                "/vanier/com/programmingpatternslia/UI/EditConf.fxml"));
+        Scene scene = new Scene(fxmlLoader.load());
+        stage.setTitle("Edit Conference");
+        stage.setScene(scene);
+        stage.setResizable(false);
+        DataBaseCore.StartUp();
+        stage.show();
     }
 }

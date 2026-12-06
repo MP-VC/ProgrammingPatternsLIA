@@ -19,19 +19,34 @@ import java.util.List;
 public class ConfManagementController {
     @FXML
     public Button viewConfButton,editConfButton,deleteConfButton;
+
     @FXML
     private TableView<Conference> conferencesTableView;
+
     @FXML
-    private TableColumn<Conference, String> titleCol,locationCol,dateCol,startTimeCol,endTimeCol;
+    private TableColumn<Conference, Integer> idCol;
     @FXML
-    private TableColumn<Conference, Integer> capacityCol,availableSeatsCol,idCol;
+    private TableColumn<Conference, String> titleCol;
+    @FXML
+    private TableColumn<Conference, String> dateCol;
+    @FXML
+    private TableColumn<Conference, String> startTimeCol;
+    @FXML
+    private TableColumn<Conference, String> endTimeCol;
+    @FXML
+    private TableColumn<Conference, Integer> capacityCol;
+    @FXML
+    private TableColumn<Conference, Integer> availableSeatsCol;
+    @FXML
+    private TableColumn<Conference, String> locationCol;
+
     @FXML
     private TextField searchConfTextField;
+
     @FXML
     private Label confyRenceLabel,homeLabel, confLabel, myRegistrationsLabel, waitingListLabel, profileLabel;
 
-    private final ConferenceDAO cD = new ConferenceDAO();
-    private static int selectedId = 0;
+    private ConferenceDAO cD = new ConferenceDAO();
 
     @FXML
     public void initialize(){
@@ -42,18 +57,31 @@ public class ConfManagementController {
     public void viewConferenceDetails(ActionEvent event) throws IOException {
         Conference selectedConference = conferencesTableView.getSelectionModel().getSelectedItem();
         if(selectedConference != null){
-            selectedId = selectedConference.getId();
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("ConfDetail.fxml"));
+            int selectedId = selectedConference.getId();
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                    "/vanier/com/programmingpatternslia/UI/ConfDetail.fxml"));
             Parent root = loader.load();
 
             ConfDetailController detailController = loader.getController();
             detailController.retrieveId(selectedId);
 
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
+            double width = Math.max(stage.getScene().getWidth(), 906);
+            double height = Math.max(stage.getScene().getHeight(), 589);
+            stage.setResizable(true);
+            stage.setMinWidth(906);
+            stage.setMinHeight(589);
+            stage.setScene(new Scene(root, width, height));
             stage.show();
         }
-        else showAlert("No Selection", "Please select a conference to edit.", Alert.AlertType.WARNING);
+        else{
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("No Selection");
+            alert.setHeaderText(null);
+            alert.setContentText("Please select a conference to view");
+            alert.showAndWait();
+
+        }
     }
 
     @FXML
@@ -121,7 +149,9 @@ public class ConfManagementController {
             showAlert("No Selection", "Please select a conference to edit.", Alert.AlertType.WARNING);
             return;
         }
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("EditConf.fxml"));
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                "/vanier/com/programmingpatternslia/UI/EditConf.fxml"));
         Parent root = loader.load();
 
         EditConfController editController = loader.getController();
