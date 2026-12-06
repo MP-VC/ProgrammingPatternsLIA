@@ -1,14 +1,13 @@
 package Del2;
 
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
-
-import vanier.com.programmingpatternslia.DataBase.User.UserDAO;
 import vanier.com.programmingpatternslia.DataBase.Credential.CredentialDAO;
+import vanier.com.programmingpatternslia.DataBase.User.UserDAO;
 import vanier.com.programmingpatternslia.Model.User;
 
 import java.sql.SQLException;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class AccountManagementTest {
 

@@ -2,12 +2,13 @@ package vanier.com.programmingpatternslia.App.Controllers.Locale;
 
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableMap;
+
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableMap;
 
 public class GlobalLocale {
     private static final ObjectProperty<Locale> currentLocale =

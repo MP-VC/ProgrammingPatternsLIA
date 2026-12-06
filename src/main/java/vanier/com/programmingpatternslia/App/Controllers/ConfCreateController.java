@@ -1,18 +1,39 @@
 package vanier.com.programmingpatternslia.App.Controllers;
 
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
-import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import vanier.com.programmingpatternslia.App.Application.VerifyConfCredentials;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
 import vanier.com.programmingpatternslia.Model.Conference;
 
-public class ConfCreateController {
+import java.util.Locale;
+import java.util.ResourceBundle;
+
+public class ConfCreateController implements LocaleModifier {
+    public Label welcomeText;
+    public Button createConfButton;
+    public BackButton backButton;
     @FXML
     private TextField titleTextField, dateTextField, startTimeTextField, endTimeTextField, capacityTextField, locationTextField;
 
+    private final ChangeListener<Locale> localeListener =
+            (observable, oldLocale, newLocale) -> updateLanguage();
 
+    @FXML
+    public void initialize() {
+        GlobalLocale.currentLocaleProperty().addListener(
+                new WeakChangeListener<>(localeListener)
+        );
+        updateLanguage();
+    }
 
     @FXML
     public void createConference(ActionEvent event){
@@ -42,4 +63,23 @@ public class ConfCreateController {
         }
     }
 
+    @Override
+    public void updateLanguage() {
+        ResourceBundle bundle = ResourceBundle.getBundle(
+                "vanier.com.programmingpatternslia.Internalization.file",
+                GlobalLocale.getCurrentLocale()
+        );
+
+        welcomeText.setText(bundle.getString("create.heading"));
+
+        titleTextField.setPromptText(bundle.getString("label.title"));
+        dateTextField.setPromptText(bundle.getString("label.date"));
+        startTimeTextField.setPromptText(bundle.getString("create.start"));
+        endTimeTextField.setPromptText(bundle.getString("create.end"));
+        capacityTextField.setPromptText(bundle.getString("label.capacity"));
+        locationTextField.setPromptText(bundle.getString("label.location"));
+
+        backButton.setText(bundle.getString("button.back"));
+        createConfButton.setText(bundle.getString("button.create"));
+    }
 }

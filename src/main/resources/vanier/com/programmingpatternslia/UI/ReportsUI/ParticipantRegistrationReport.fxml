@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import vanier.com.programmingpatternslia.App.Controllers.Locale.*?>
-<?import vanier.com.programmingpatternslia.App.Controllers.*?>
+
 <?import javafx.scene.control.*?>
-
-<?import javafx.scene.layout.*?>
-
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import vanier.com.programmingpatternslia.App.Controllers.BackButton?>
+<?import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale?>
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="vanier.com.programmingpatternslia.App.Controllers.ReportsControllers.ParticipantRegistrationReportController"
-           prefWidth="906" prefHeight="589" styleClass="animated-background" stylesheets="@../CSS/aniamtedbackground.css">
+            fx:controller="vanier.com.programmingpatternslia.App.Controllers.ReportsControllers.ParticipantRegistrationReportController"
+            prefWidth="906" prefHeight="589" styleClass="animated-background" stylesheets="@../CSS/aniamtedbackground.css">
     <fx:define><GlobalLocale fx:factory="getTexts" fx:id="texts"/></fx:define>
     <left><fx:include source="../Sidebar.fxml"/></left>
     <center>

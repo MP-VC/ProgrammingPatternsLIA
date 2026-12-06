@@ -2,7 +2,6 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-
 <AnchorPane minHeight="589.0" minWidth="906.0" prefHeight="589.0" prefWidth="906.0" styleClass="animated-background" stylesheets="@CSS/aniamtedbackground.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vanier.com.programmingpatternslia.App.Controllers.BasePlateController">
   <VBox prefWidth="155.0" styleClass="sidebar" stylesheets="@CSS/sidebar.css" AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0">
     <Label alignment="CENTER" prefHeight="52.0" prefWidth="111.0" text="ConfyRence" textAlignment="CENTER" />

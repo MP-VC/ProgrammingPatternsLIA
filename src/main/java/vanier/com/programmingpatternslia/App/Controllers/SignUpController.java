@@ -13,14 +13,19 @@ import javafx.stage.Stage;
 import vanier.com.programmingpatternslia.App.Controllers.CurrentUser.CurrentUser;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
 import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
-import vanier.com.programmingpatternslia.DataBase.DataBaseCore;
 import vanier.com.programmingpatternslia.DataBase.Credential.CredentialDAO;
+import vanier.com.programmingpatternslia.DataBase.DataBaseCore;
 import vanier.com.programmingpatternslia.DataBase.User.UserDAO;
 import vanier.com.programmingpatternslia.Model.User;
 
 import java.io.IOException;
-import java.sql.*;
-import java.util.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -57,29 +62,19 @@ public class SignUpController implements LocaleModifier {
             ));
         }
 
-        languagecombo.setItems(FXCollections.observableArrayList(
-                GlobalLocale.getLanguages().keySet()));
-
+        languagecombo.setItems(FXCollections.observableArrayList(GlobalLocale.getLanguages().keySet()));
         for (String language : GlobalLocale.getLanguages().keySet()) {
-            if (GlobalLocale.getLanguages().get(language).getLanguage().equals(
-                    GlobalLocale.getCurrentLocale().getLanguage())) {
-
+            if (GlobalLocale.getLanguages().get(language).getLanguage().equals(GlobalLocale.getCurrentLocale().getLanguage())) {
                 languagecombo.setValue(language);
                 break;
             }
         }
-
         languagecombo.setOnAction(event -> {
-            Locale locale = GlobalLocale.getLanguages()
-                    .get(languagecombo.getValue());
-
+            Locale locale = GlobalLocale.getLanguages().get(languagecombo.getValue());
             if (locale != null) GlobalLocale.setCurrentLocale(locale);
 
         });
-
-        GlobalLocale.currentLocaleProperty().addListener(
-                new WeakChangeListener<>(localeListener));
-
+        GlobalLocale.currentLocaleProperty().addListener(new WeakChangeListener<>(localeListener));
         updateLanguage();
     }
 
@@ -89,7 +84,6 @@ public class SignUpController implements LocaleModifier {
                 "vanier.com.programmingpatternslia.Internalization.file",
                 GlobalLocale.getCurrentLocale()
         );
-
         userfield.setPromptText(bundle.getString("textbox.fullname"));
         mailfield.setPromptText(bundle.getString("textbox.email"));
         agefield.setPromptText(bundle.getString("textbox.age"));
@@ -106,61 +100,44 @@ public class SignUpController implements LocaleModifier {
         String age = agefield.getText().trim();
         String pass = passfield.getText();
         String passcheck = passcheckfield.getText();
-
-        if (fname.isBlank() || mail.isBlank() || age.isBlank()
-                || pass.isBlank() || passcheck.isBlank()) {
-
+        if (fname.isBlank() || mail.isBlank() || age.isBlank() || pass.isBlank() || passcheck.isBlank()) {
             showAlert("Please fill every field");
             return;
         }
-
         if (!mail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
             showAlert("Please enter a valid email address");
             return;
         }
-
         if (pass.length() < 8) {
             showAlert("Password must contain at least 8 characters");
             return;
         }
-
         if (!pass.equals(passcheck)) {
             showAlert("Passwords don't match");
             return;
         }
-
         int userAge;
-
         try {
             userAge = Integer.parseInt(age);
         } catch (NumberFormatException e) {
             showAlert("Enter a valid age");
             return;
         }
-
         if (userAge < 0 || userAge > 100) {
             showAlert("Age has to be between 0 and 100");
             return;
         }
-
         int userId;
-
         try (Connection conn = DataBaseCore.getConnection()) {
             conn.setAutoCommit(false);
-
             try {
                 if (emailExists(conn, mail)) {
                     conn.rollback();
                     showAlert("This email is already registered");
                     return;
                 }
-
-                userId = user.createUser(
-                        conn, fname, userAge, "USER");
-
-                credentials.createPassword(
-                        conn, userId, mail, pass);
-
+                userId = user.createUser(conn, fname, userAge, "USER");
+                credentials.createPassword(conn, userId, mail, pass);
                 conn.commit();
 
             } catch (SQLException | RuntimeException e) {
@@ -173,34 +150,22 @@ public class SignUpController implements LocaleModifier {
             showAlert("Unable to create your account");
             return;
         }
-
-        CurrentUser.setCurrentUser(
-                new User(userId, fname, userAge, "USER"));
-
+        CurrentUser.setCurrentUser(new User(userId, fname, userAge, "USER"));
         CurrentUser.setEmail(mail);
-
         try {
-            Stage stage = (Stage) ((Node) event.getSource())
-                    .getScene().getWindow();
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             AuthNavigation.openHome(stage);
-
         } catch (IOException e) {
             LOGGER.log(Level.SEVERE, "Unable to load UserHome.fxml", e);
             showAlert("Account created, but unable to open the dashboard");
         }
     }
 
-    private boolean emailExists(Connection conn, String email)
-            throws SQLException {
-
+    private boolean emailExists(Connection conn, String email) throws SQLException {
         String sql = "SELECT 1 FROM CREDENTIALS WHERE Email = ?";
-
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, email);
-
-            try (ResultSet rs = pstmt.executeQuery()) {
-                return rs.next();
-            }
+            try (ResultSet rs = pstmt.executeQuery()) {return rs.next();}
         }
     }
 

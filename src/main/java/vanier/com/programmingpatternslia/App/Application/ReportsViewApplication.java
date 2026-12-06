@@ -10,7 +10,7 @@ import java.io.IOException;
 public class ReportsViewApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(ReportsViewApplication.class.getResource("Reports.fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(ReportsViewApplication.class.getResource("/vanier/com/programmingpatternslia/UI/Reports.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), 320, 240);
         stage.setTitle("View Administrative Reports!");
         stage.setScene(scene);

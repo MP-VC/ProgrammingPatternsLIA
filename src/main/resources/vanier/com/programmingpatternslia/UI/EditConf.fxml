@@ -1,14 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.*?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.text.Font?>
-<AnchorPane prefHeight="409.0" prefWidth="363.0" styleClass="animated-background"
-            stylesheets="@CSS/aniamtedbackground.css" xmlns="http://javafx.com/javafx/26"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="vanier.com.programmingpatternslia.App.Controllers.EditConfController">
+<AnchorPane prefHeight="409.0" prefWidth="363.0" styleClass="animated-background" stylesheets="@CSS/aniamtedbackground.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vanier.com.programmingpatternslia.App.Controllers.EditConfController">
    <Label layoutX="89.0" layoutY="34.0" prefHeight="27.0" prefWidth="186.0" text="Edit Conference" textFill="WHITE">
       <font>
          <Font name="Arial Rounded MT Bold" size="23.0"/>

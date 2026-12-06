@@ -16,9 +16,11 @@ import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
 import vanier.com.programmingpatternslia.Model.Conference;
 
-import javax.swing.*;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
 public class ConfListController implements LocaleModifier {
     @FXML
@@ -33,8 +35,7 @@ public class ConfListController implements LocaleModifier {
     private TableColumn<Conference, String> titleCol,startTimeCol,dateCol,endTimeCol,locationCol;
     @FXML
     private TextField searchConfTextField;
-    @FXML
-    private Label homeLabel, confLabel, myRegistrationsLabel, waitingListLabel, profileLabel;
+
     private final ConferenceDAO cD = new ConferenceDAO();
     private static int selectedId = 0;
     private final ChangeListener<Locale> localeListener =
