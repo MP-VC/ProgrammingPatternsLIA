@@ -69,7 +69,7 @@
                         <Button fx:id="updateBTN" mnemonicParsing="false" onAction="#updateBTNOnClick" prefHeight="25.0" prefWidth="112.0" stylesheets="@CSS/stylizedbutton.css" text="Update" />
                         <Button fx:id="backBTN" mnemonicParsing="false" onAction="#backBTNOnClick" prefHeight="25.0" prefWidth="112.0" stylesheets="@CSS/stylizedbutton.css" text="Back">
                             <HBox.margin>
-                                <Insets />
+                                <Insets/>
                             </HBox.margin>
                         </Button>
                     </HBox>

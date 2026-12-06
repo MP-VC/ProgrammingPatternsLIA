@@ -33,11 +33,7 @@ public class MyRegistrationsController implements LocaleModifier {
     @FXML private Label welcomeText;
     @FXML private Button cancelButton;
     @FXML private TableView<Registration> table;
-    @FXML private TableColumn<Registration, String> confCol;
-    @FXML private TableColumn<Registration, String> dateCol;
-    @FXML private TableColumn<Registration, String> startCol;
-    @FXML private TableColumn<Registration, String> endCol;
-    @FXML private TableColumn<Registration, String> statusCol;
+    @FXML private TableColumn<Registration, String> confCol,dateCol,startCol,endCol,statusCol;
 
     private final Map<Integer, Conference> conferences = new HashMap<>();
     private final ChangeListener<Locale> localeListener = (observable, oldLocale, newLocale) -> updateLanguage();
@@ -51,37 +47,29 @@ public class MyRegistrationsController implements LocaleModifier {
             Conference conf = conferences.get(cell.getValue().getConferenceId());
             return new SimpleStringProperty(conf == null ? "Unknown" : conf.getTitle());
         });
-
         dateCol.setCellValueFactory(cell -> {
             Conference conf = conferences.get(cell.getValue().getConferenceId());
             return new SimpleStringProperty(conf == null || conf.getC_date() == null ? "" : conf.getC_date());
         });
-
         startCol.setCellValueFactory(cell -> {
             Conference conf = conferences.get(cell.getValue().getConferenceId());
             return new SimpleStringProperty(conf == null ? "" : conf.getStart_time());
         });
-
         endCol.setCellValueFactory(cell -> {
             Conference conf = conferences.get(cell.getValue().getConferenceId());
             return new SimpleStringProperty(conf == null ? "" : conf.getEnd_time());
         });
-
         statusCol.setCellValueFactory(cell ->
                 new SimpleStringProperty(cell.getValue().getStatus()));
-
         cancelButton.setOnAction(event -> handleCancelButton());
         cancelButton.disableProperty().bind(
                 table.getSelectionModel().selectedItemProperty().isNull()
         );
-
         User user = CurrentUser.getCurrentUser();
-
         if (user == null) {
             table.setPlaceholder(new Label("Sign in to view your registrations."));
             return;
         }
-
         welcomeText.setText("My Registrations - " + user.getFullName());
         table.setPlaceholder(new Label("You have no registrations yet."));
         loadUserRegistrations(user.getUserId());
@@ -92,7 +80,6 @@ public class MyRegistrationsController implements LocaleModifier {
     private void loadUserRegistrations(int userId) {
         try {
             List<Registration> registrations = RegistrationDAO.get().findByUser(userId);
-
             for (Registration registration : registrations) {
                 int conferenceId = registration.getConferenceId();
                 if (!conferences.containsKey(conferenceId)) {
@@ -100,7 +87,6 @@ public class MyRegistrationsController implements LocaleModifier {
                     conferences.put(conferenceId, conference);
                 }
             }
-
             registrations.sort(Comparator
                     .comparing(this::conferenceDate, Comparator.nullsLast(Comparator.naturalOrder()))
                     .thenComparing(this::conferenceStart, Comparator.nullsLast(Comparator.naturalOrder())));
@@ -134,7 +120,6 @@ public class MyRegistrationsController implements LocaleModifier {
             return null;
         }
     }
-
     /**
      * Deletes the selected registration and removes it from the table.
      */
@@ -142,21 +127,15 @@ public class MyRegistrationsController implements LocaleModifier {
     public void handleCancelButton() {
         Registration selected = table.getSelectionModel().getSelectedItem();
         User user = CurrentUser.getCurrentUser();
-
-        if (selected == null || user == null || selected.getUserId() != user.getUserId()) {
-            return;
-        }
-
+        if (selected == null || user == null || selected.getUserId() != user.getUserId()) return;
         try {
             RegistrationDAO.get().cancelRegistration(selected.getRegistrationId());
             table.getItems().remove(selected);
         } catch (SQLException e) {
-            new Alert(Alert.AlertType.ERROR, "Could not cancel this registration.")
-                    .showAndWait();
+            new Alert(Alert.AlertType.ERROR, "Could not cancel this registration.").showAndWait();
             e.printStackTrace();
         }
     }
-
     @Override
     public void updateLanguage() {
         ResourceBundle bundle = ResourceBundle.getBundle(

@@ -1,11 +1,11 @@
 package vanier.com.programmingpatternslia.Model;
 
 public class RegistrationView {
-    private int registrationId;
-    private String conferenceTitle;
-    private String startTime;
-    private String endTime;
-    private String status;
+    private final int registrationId;
+    private final String conferenceTitle;
+    private final String startTime;
+    private final String endTime;
+    private final String status;
 
     public RegistrationView(int registrationId, String conferenceTitle, String startTime, String endTime, String status) {
         this.registrationId = registrationId;

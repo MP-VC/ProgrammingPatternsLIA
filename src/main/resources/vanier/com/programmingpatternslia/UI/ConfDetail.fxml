@@ -6,10 +6,10 @@
 <?import javafx.scene.text.*?>
 
 <?import javafx.scene.image.ImageView?>
-<AnchorPane fx:id="ConferenceDetailAnchorPane" minHeight="589.0" minWidth="906.0" prefHeight="589.0" prefWidth="906.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vanier.com.programmingpatternslia.App.Controllers.ConfDetailController">
+<AnchorPane minHeight="589.0" minWidth="906.0" prefHeight="589.0" prefWidth="906.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vanier.com.programmingpatternslia.App.Controllers.ConfDetailController">
     <BorderPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
         <left>
-            <fx:include fx:id="sidebar" source="Sidebar.fxml" />
+            <fx:include source="Sidebar.fxml" />
         </left>
         <center>
             <AnchorPane styleClass="animated-background" stylesheets="@CSS/aniamtedbackground.css">

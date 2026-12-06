@@ -2,12 +2,12 @@
 package vanier.com.programmingpatternslia.Model;
 
 public class Registration {
-    private int registrationId;
-    private int conferenceId;
-    private int userId;
-    private int waitingList;
-    private String status;
-    private int waitingListPosition;
+    private final int registrationId;
+    private final int conferenceId;
+    private final int userId;
+    private final int waitingList;
+    private final String status;
+    private final int waitingListPosition;
 
     public Registration(int registrationId, int conferenceId, int userId, int waitingList, String status, int waitingListPosition) {
         this.registrationId = registrationId;

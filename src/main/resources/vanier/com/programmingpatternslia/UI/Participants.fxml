@@ -4,18 +4,17 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.Font?>
-
-<AnchorPane minHeight="589.0" minWidth="906.0" prefHeight="589.0" prefWidth="906.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vanier.com.programmingpatternslia.App.Controllers.ParticipantsController">
+<AnchorPane xmlns:fx="http://javafx.com/fxml/1" minHeight="589.0" minWidth="906.0" prefHeight="589.0" prefWidth="906.0" xmlns="http://javafx.com/javafx/21" fx:controller="vanier.com.programmingpatternslia.App.Controllers.ParticipantsController">
     <BorderPane styleClass="animated-background" stylesheets="@CSS/aniamtedbackground.css" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
         <left>
-            <fx:include fx:id="sidebar" source="Sidebar.fxml"/>
+            <fx:include source="Sidebar.fxml"/>
         </left>
         <center>
             <VBox spacing="18.0">
                 <padding>
                     <Insets top="30.0" right="26.0" bottom="22.0" left="26.0"/>
                 </padding>
-                <Label fx:id="welcomeText" text="Participants" textFill="WHITE">
+                <Label fx:id="participantLBL" text="Participants" textFill="WHITE">
                     <font>
                         <Font name="Arial Rounded MT Bold" size="24.0"/>
                     </font>
@@ -34,8 +33,8 @@
                     </columns>
                 </TableView>
                 <HBox alignment="CENTER_LEFT" spacing="12.0">
-                    <Button fx:id="editButton" onAction="#editBTNOnClick" mnemonicParsing="false" prefHeight="32.0" stylesheets="@CSS/stylizedbutton.css" text="Edit"/>
-                    <Button fx:id="deleteButton" onAction="#deleteBTNOnClick" mnemonicParsing="false" prefHeight="32.0" stylesheets="@CSS/stylizedbutton.css" text="Delete"/>
+                    <Button fx:id="editButton" onAction="#editBTNOnClick" mnemonicParsing="false" prefHeight="32.0" stylesheets="@CSS/stylizedbutton.css"/>
+                    <Button fx:id="deleteButton" onAction="#deleteBTNOnClick" mnemonicParsing="false" prefHeight="32.0" stylesheets="@CSS/stylizedbutton.css"/>
                 </HBox>
             </VBox>
         </center>

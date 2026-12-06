@@ -23,6 +23,8 @@ import java.util.ResourceBundle;
 
 public class ParticipantsController implements LocaleModifier {
     @FXML
+    public Label participantLBL;
+    @FXML
     private TableView<User> participantsTable;
     @FXML
     private TableColumn<User, String> nameColumn,emailColumn;
@@ -111,5 +113,6 @@ public class ParticipantsController implements LocaleModifier {
         ageColumn.setText(bundle.getString("textbox.age"));
         editButton.setText(bundle.getString("button.edit"));
         deleteButton.setText(bundle.getString("button.delete"));
+        participantLBL.setText(bundle.getString("label.participant"));
     }
 }

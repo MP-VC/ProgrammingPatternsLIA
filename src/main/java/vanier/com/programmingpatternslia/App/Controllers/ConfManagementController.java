@@ -19,34 +19,18 @@ import java.util.List;
 public class ConfManagementController {
     @FXML
     public Button viewConfButton,editConfButton,deleteConfButton;
-
     @FXML
     private TableView<Conference> conferencesTableView;
-
     @FXML
-    private TableColumn<Conference, Integer> idCol;
+    private TableColumn<Conference, String> titleCol,locationCol,dateCol,startTimeCol,endTimeCol;
     @FXML
-    private TableColumn<Conference, String> titleCol;
-    @FXML
-    private TableColumn<Conference, String> dateCol;
-    @FXML
-    private TableColumn<Conference, String> startTimeCol;
-    @FXML
-    private TableColumn<Conference, String> endTimeCol;
-    @FXML
-    private TableColumn<Conference, Integer> capacityCol;
-    @FXML
-    private TableColumn<Conference, Integer> availableSeatsCol;
-    @FXML
-    private TableColumn<Conference, String> locationCol;
-
+    private TableColumn<Conference, Integer> capacityCol,availableSeatsCol,idCol;
     @FXML
     private TextField searchConfTextField;
-
     @FXML
     private Label confyRenceLabel,homeLabel, confLabel, myRegistrationsLabel, waitingListLabel, profileLabel;
 
-    private ConferenceDAO cD = new ConferenceDAO();
+    private final ConferenceDAO cD = new ConferenceDAO();
     private static int selectedId = 0;
 
     @FXML
@@ -69,10 +53,7 @@ public class ConfManagementController {
             stage.setScene(new Scene(root));
             stage.show();
         }
-        else {
-            showAlert("No Selection", "Please select a conference to edit.", Alert.AlertType.WARNING);
-            return;
-        }
+        else showAlert("No Selection", "Please select a conference to edit.", Alert.AlertType.WARNING);
     }
 
     @FXML

@@ -21,20 +21,17 @@ public class EditConfController {
 
     @FXML
     private ComboBox<String> editComboBox;
-
     @FXML
     private TextField oldValueTextField, newValueTextField;
-
     @FXML
     private Button cancelButton, updateButton;
-
     @FXML
     public void initialize() {
         editComboBox.getItems().addAll("Title", "Date", "Start Time", "End Time", "Capacity", "Location");
     }
 
     private Conference conf = null;
-    private ConferenceDAO cD = new ConferenceDAO();
+    private final ConferenceDAO cD = new ConferenceDAO();
 
 
     public void retrieveConference(Conference retrieved){

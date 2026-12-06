@@ -10,67 +10,44 @@
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="vanier.com.programmingpatternslia.App.Controllers.WaitingListController">
-
     <BorderPane styleClass="animated-background"
                 stylesheets="@CSS/aniamtedbackground.css"
                 AnchorPane.bottomAnchor="0.0"
                 AnchorPane.leftAnchor="0.0"
                 AnchorPane.rightAnchor="0.0"
                 AnchorPane.topAnchor="0.0">
-
         <left>
             <fx:include source="Sidebar.fxml"/>
         </left>
-
         <center>
             <VBox spacing="18.0">
-
                 <padding>
-                    <Insets top="30.0" right="26.0"
-                            bottom="22.0" left="26.0"/>
+                    <Insets top="30.0" right="26.0" bottom="22.0" left="26.0"/>
                 </padding>
-
                 <Label fx:id="WaitingListLBL"
                        text="Waiting List" textFill="WHITE">
                     <font>
                         <Font name="Arial Rounded MT Bold" size="24.0"/>
                     </font>
                 </Label>
-
-                <TableView fx:id="table"
-                           VBox.vgrow="ALWAYS"
-                           stylesheets="@CSS/table.css"
-                           minHeight="100.0">
-
+                <TableView fx:id="table" VBox.vgrow="ALWAYS" stylesheets="@CSS/table.css" minHeight="100.0">
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
                     </columnResizePolicy>
-
                     <columns>
-                        <TableColumn fx:id="ConferenceTC"
-                                     text="Conference" prefWidth="120.0"/>
-
-                        <TableColumn fx:id="PositionTC"
-                                     text="Position" prefWidth="120.0"/>
-
-                        <TableColumn fx:id="StatusTC"
-                                     text="Status" prefWidth="120.0"/>
+                        <TableColumn fx:id="ConferenceTC" text="Conference" prefWidth="120.0"/>
+                        <TableColumn fx:id="PositionTC" text="Position" prefWidth="120.0"/>
+                        <TableColumn fx:id="StatusTC" text="Status" prefWidth="120.0"/>
                     </columns>
-
                 </TableView>
-
                 <HBox alignment="CENTER_LEFT" spacing="12.0">
                     <Button fx:id="CancelBTN"
-                            onAction="#leave"
                             mnemonicParsing="false"
                             prefHeight="32.0"
                             stylesheets="@CSS/stylizedbutton.css"
                             text="Cancel"/>
                 </HBox>
-
             </VBox>
         </center>
-
     </BorderPane>
-
 </AnchorPane>
