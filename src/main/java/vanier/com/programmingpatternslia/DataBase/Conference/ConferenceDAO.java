@@ -1,10 +1,8 @@
 package vanier.com.programmingpatternslia.DataBase.Conference;
 
 import vanier.com.programmingpatternslia.DataBase.DataBaseCore;
-import vanier.com.programmingpatternslia.DataBase.Registration.RegistrationDAO;
 import vanier.com.programmingpatternslia.Model.Conference;
 
-import java.io.IOError;
 import java.sql.*;
 import java.util.ArrayList;
 
@@ -138,7 +136,7 @@ public class ConferenceDAO {
              PreparedStatement pstmt = con.prepareStatement(sql)) {
             pstmt.setInt(1, id);
 
-           try( ResultSet rs = pstmt.executeQuery();) {
+           try( ResultSet rs = pstmt.executeQuery()) {
                while (rs.next()) {
                    String title = rs.getString("Title");
                    int capacity = rs.getInt("Capacity");

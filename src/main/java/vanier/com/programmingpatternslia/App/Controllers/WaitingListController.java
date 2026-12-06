@@ -23,6 +23,7 @@ public class WaitingListController implements LocaleModifier {
     @FXML
     public Button CancelBTN;
     private final ChangeListener<Locale> localeListener = (observable, oldLocale, newLocale) -> updateLanguage();
+
     public void initialize() {
         GlobalLocale.currentLocaleProperty().addListener(new WeakChangeListener<>(localeListener));
         updateLanguage();

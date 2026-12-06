@@ -1,6 +1,7 @@
 package vanier.com.programmingpatternslia.App.Controllers;
 
-import javafx.application.ConditionalFeature;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -9,53 +10,40 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
 import vanier.com.programmingpatternslia.Model.Conference;
 
 import javax.swing.*;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
+import java.util.*;
 
-public class ConfListController {
+public class ConfListController implements LocaleModifier {
+    @FXML
+    public Label conflistLBL;
     @FXML
     private Button viewConfButton;
-
     @FXML
     private TableView<Conference> conferencesTableView;
-
     @FXML
-    private TableColumn<Conference, Integer> idCol;
+    private TableColumn<Conference, Integer> idCol,capacityCol,availableSeatsCol;
     @FXML
-    private TableColumn<Conference, String> titleCol;
-    @FXML
-    private TableColumn<Conference, String> dateCol;
-    @FXML
-    private TableColumn<Conference, String> startTimeCol;
-    @FXML
-    private TableColumn<Conference, String> endTimeCol;
-    @FXML
-    private TableColumn<Conference, Integer> capacityCol;
-    @FXML
-    private TableColumn<Conference, Integer> availableSeatsCol;
-    @FXML
-    private TableColumn<Conference, String> locationCol;
-
+    private TableColumn<Conference, String> titleCol,startTimeCol,dateCol,endTimeCol,locationCol;
     @FXML
     private TextField searchConfTextField;
-
     @FXML
     private Label homeLabel, confLabel, myRegistrationsLabel, waitingListLabel, profileLabel;
-
-    private ConferenceDAO cD = new ConferenceDAO();
+    private final ConferenceDAO cD = new ConferenceDAO();
     private static int selectedId = 0;
-
+    private final ChangeListener<Locale> localeListener =
+            (observable, oldLocale, newLocale) -> updateLanguage();
     @FXML
     public void initialize(){
         loadConferences();
+        GlobalLocale.currentLocaleProperty().addListener(new WeakChangeListener<>(localeListener));
+        updateLanguage();
     }
 
     /**
@@ -70,13 +58,10 @@ public class ConfListController {
         Conference selectedConference = conferencesTableView.getSelectionModel().getSelectedItem();
         if(selectedConference != null){
             selectedId = selectedConference.getId();
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(
-                    "/vanier/com/programmingpatternslia/UI/ConfDetail.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/vanier/com/programmingpatternslia/UI/ConfDetail.fxml"));
             Parent root = loader.load();
-
             ConfDetailController detailController = loader.getController();
             detailController.retrieveId(selectedId);
-
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             double width = Math.max(stage.getScene().getWidth(), 906);
             double height = Math.max(stage.getScene().getHeight(), 589);
@@ -92,7 +77,6 @@ public class ConfListController {
             alert.setHeaderText(null);
             alert.setContentText("Please select a conference to view");
             alert.showAndWait();
-
         }
     }
 
@@ -105,7 +89,6 @@ public class ConfListController {
         endTimeCol.setCellValueFactory(new PropertyValueFactory<>("end_time"));
         capacityCol.setCellValueFactory(new PropertyValueFactory<>("capacity"));
         locationCol.setCellValueFactory(new PropertyValueFactory<>("location"));
-
         // Custom cell factory for available seats percentage column
         availableSeatsCol.setCellValueFactory(new PropertyValueFactory<>("id")); // or custom property
         availableSeatsCol.setCellFactory(column -> new TableCell<Conference, Integer>() {
@@ -119,34 +102,25 @@ public class ConfListController {
                     Conference conf = getTableView().getItems().get(getIndex());
                     int registered = cD.getRegistrationCount(conf.getId());
                     double percentage = (conf.getCapacity() > 0) ? ((double) registered / conf.getCapacity()) * 100 : 0;
-
                     setText(String.format("%.1f%% (%d/%d)", percentage, registered, conf.getCapacity()));
                 }
             }
         });
-
         List<Conference> conferences = cD.getAllConferences();
         conferencesTableView.getItems().setAll(conferences);
     }
-
     @FXML
     public void searchConferences(ActionEvent event){
         String title = searchConfTextField.getText().trim();
-
         if (title.isEmpty()) {
             loadConferences();
             return;
         }
-
         List<Conference> allConferences = cD.getAllConferences();
         List<Conference> matchedConferences = new ArrayList<>();
-
         for (Conference c : allConferences) {
-            if (c.getTitle().toLowerCase().contains(title.toLowerCase())) {
-                matchedConferences.add(c);
-            }
+            if (c.getTitle().toLowerCase().contains(title.toLowerCase()))matchedConferences.add(c);
         }
-
         if (matchedConferences.isEmpty()) {
             conferencesTableView.getItems().clear();
             searchConfTextField.setText("Could not find conference.");
@@ -155,5 +129,22 @@ public class ConfListController {
         }
     }
 
+    @Override
+    public void updateLanguage() {
+        ResourceBundle bundle = ResourceBundle.getBundle(
+                "vanier.com.programmingpatternslia.Internalization.file",
+                GlobalLocale.getCurrentLocale()
+        );
+        titleCol.setText(bundle.getString("label.titleno"));
+        startTimeCol.setText(bundle.getString("create.start"));
+        dateCol.setText(bundle.getString("label.date"));
+        endTimeCol.setText(bundle.getString("create.end"));
+        locationCol.setText(bundle.getString("label.location"));
+        idCol.setText(bundle.getString("label.id"));
+        capacityCol.setText(bundle.getString("report.capacity"));
+        availableSeatsCol.setText(bundle.getString("label.availableseats"));
+        conflistLBL.setText(bundle.getString("label.conferencelist"));
+        viewConfButton.setText(bundle.getString("button.view"));
+    }
 }
 
