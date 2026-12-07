@@ -1,35 +1,41 @@
 package vanier.com.programmingpatternslia.App.Controllers;
 
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.stage.Stage;
 import vanier.com.programmingpatternslia.App.Application.VerifyConfCredentials;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
 import vanier.com.programmingpatternslia.Model.Conference;
 
 import java.io.IOException;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
-public class EditConfController {
-
+public class EditConfController implements LocaleModifier {
+    @FXML
+    public Label newvaluelbl,prevvaluelbl;
+    public Label editconflbl;
     @FXML
     private ComboBox<String> editComboBox;
-
     @FXML
     private TextField oldValueTextField, newValueTextField;
-
     @FXML
     private Button exitButton, updateButton;
+    private final ChangeListener<Locale> localeListener = (observable, oldLocale, newLocale) -> updateLanguage();
 
     @FXML
     public void initialize() {
+        GlobalLocale.currentLocaleProperty().addListener(new WeakChangeListener<>(localeListener));
+        updateLanguage();
         editComboBox.getItems().addAll("Title", "Date", "Start Time", "End Time", "Capacity", "Location");
     }
 
@@ -156,5 +162,18 @@ public class EditConfController {
             alert.setContentText("To edit the conference, select a field.");
             alert.showAndWait();
         }
+    }
+
+    @Override
+    public void updateLanguage() {
+        ResourceBundle bundle = ResourceBundle.getBundle(
+                "vanier.com.programmingpatternslia.Internalization.file",
+                GlobalLocale.getCurrentLocale()
+        );
+        editconflbl.setText(bundle.getString("label.editconf"));
+        exitButton.setText(bundle.getString("button.back"));
+        updateButton.setText(bundle.getString("button.update"));
+        newvaluelbl.setText(bundle.getString("label.nextvalue"));
+        prevvaluelbl.setText(bundle.getString("label.prevvalue"));
     }
 }
