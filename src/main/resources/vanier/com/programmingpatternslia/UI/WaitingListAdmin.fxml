@@ -20,11 +20,12 @@
                         <Font name="Arial Rounded MT Bold" size="24.0"/>
                     </font>
                 </Label>
-                <TableView VBox.vgrow="ALWAYS" stylesheets="@CSS/table.css" minHeight="100.0">
+                <TableView fx:id="table" VBox.vgrow="ALWAYS" stylesheets="@CSS/table.css" minHeight="100.0">
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
                     </columnResizePolicy>
                     <columns>
+                        <TableColumn fx:id="conference" text="Conference" prefWidth="150.0"/>
                         <TableColumn fx:id="Position" text="Position" prefWidth="120.0"/>
                         <TableColumn fx:id="Participant" text="Participant" prefWidth="120.0"/>
                         <TableColumn fx:id="Status" text="Status" prefWidth="120.0"/>

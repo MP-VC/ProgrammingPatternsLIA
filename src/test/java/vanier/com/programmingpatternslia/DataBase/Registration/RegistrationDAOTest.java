@@ -65,6 +65,28 @@ class RegistrationDAOTest {
     }
 
     @Test
+    void fullConferenceQueuesUsersAndCancellationUpdatesTheirPositions() throws SQLException {
+        try (Connection conn = DriverManager.getConnection(url);
+             Statement stmt = conn.createStatement()) {
+            stmt.execute("UPDATE CONFERENCE SET Capacity = 1 WHERE C_ID = 10");
+        }
+        assertEquals("CONFIRMED", dao.register(10, 20));
+        assertEquals("WAITLISTED", dao.register(10, 21));
+        assertEquals("WAITLISTED", dao.register(10, 22));
+        assertThrows(SQLException.class, () -> dao.register(10, 21));
+        assertTrue(dao.findWaitingByUser(20).isEmpty());
+        var first = dao.findWaitingByUser(21).get(0);
+        assertEquals("Test Conference", first.conferenceTitle());
+        assertEquals(1, first.position());
+        assertEquals(2, dao.findWaitingByUser(22).get(0).position());
+        assertFalse(dao.leaveWaitingList(first.registrationId(), 22));
+        assertFalse(dao.leaveWaitingList(dao.findByUser(20).get(0).getRegistrationId(), 20));
+        assertTrue(dao.leaveWaitingList(first.registrationId(), 21));
+        assertTrue(dao.findWaitingByUser(21).isEmpty());
+        assertEquals(1, dao.findWaitingByUser(22).get(0).position());
+        assertEquals(0, dao.getAvailableSpots(10));
+    }
+    @Test
     void add() throws SQLException {
         dao.add(10, 20, "CONFIRMED");
 

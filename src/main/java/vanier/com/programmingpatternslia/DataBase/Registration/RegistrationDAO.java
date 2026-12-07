@@ -48,7 +48,9 @@ public class RegistrationDAO {
     }
 
     private Connection openConnection() throws SQLException {
-        Connection conn = DriverManager.getConnection(path);
+        var options = new java.util.Properties();
+        options.setProperty("transaction_mode", "IMMEDIATE");
+        Connection conn = DriverManager.getConnection(path, options);
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("PRAGMA foreign_keys = ON");
         } catch (SQLException e) {
@@ -84,18 +86,42 @@ public class RegistrationDAO {
      */
     public void add(int conferenceID, int userID, String status) throws SQLException {
         String value = validStatus(status);
-        assertNoTimeConflict(conferenceID, userID);
+        try (Connection conn = openConnection()) {
+            conn.setAutoCommit(false);
+            assertNoTimeConflict(conn, conferenceID, userID);
+            insert(conn, conferenceID, userID, value);
+            conn.commit();
+        }
+    }
 
-        String sql = "INSERT INTO REGISTRATION(C_ID, U_ID, Status, WaitingList, WaitingListPosition) VALUES (?, ?, ?, ?, ?)";
+    /** Confirms an available seat or adds the user to the end of the waiting list. */
+    public String register(int conferenceID, int userID) throws SQLException {
+        try (Connection conn = openConnection()) {
+            conn.setAutoCommit(false);
+            assertNoTimeConflict(conn, conferenceID, userID);
+            String status = getAvailableSpots(conn, conferenceID) > 0 ? "CONFIRMED" : "WAITLISTED";
+            insert(conn, conferenceID, userID, status);
+            conn.commit();
+            return status;
+        }
+    }
 
-        try (Connection conn = openConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+    private void insert(Connection conn, int conferenceID, int userID, String value) throws SQLException {
+
+        String sql = """
+                INSERT INTO REGISTRATION(C_ID, U_ID, Status, WaitingList, WaitingListPosition)
+                SELECT ?, ?, ?, ?, CASE WHEN ? THEN COALESCE(MAX(WaitingListPosition), 0) + 1 ELSE 0 END
+                FROM REGISTRATION WHERE C_ID = ? AND Status = 'WAITLISTED'
+                """;
+
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, conferenceID);
             pstmt.setInt(2, userID);
             pstmt.setString(3, value);
             pstmt.setInt(4, value.equals("WAITLISTED") ? 1 : 0);
-            pstmt.setInt(5, 0);
+            pstmt.setBoolean(5, value.equals("WAITLISTED"));
+            pstmt.setInt(6, conferenceID);
 
             pstmt.executeUpdate();
 
@@ -105,7 +131,7 @@ public class RegistrationDAO {
         }
     }
 
-    private void assertNoTimeConflict(int conferenceID, int userID) throws SQLException {
+    private void assertNoTimeConflict(Connection conn, int conferenceID, int userID) throws SQLException {
         String targetSql = "SELECT C_Date, Start_Time, End_Time FROM CONFERENCE WHERE C_ID = ?";
         String existingSql = """
                 SELECT c.Title, c.C_Date, c.Start_Time, c.End_Time
@@ -114,33 +140,31 @@ public class RegistrationDAO {
                 WHERE r.U_ID = ? AND c.C_ID <> ?
                 """;
 
-        try (Connection conn = openConnection()) {
-            String date;
-            String start;
-            String end;
-            try (PreparedStatement target = conn.prepareStatement(targetSql)) {
-                target.setInt(1, conferenceID);
-                try (ResultSet rs = target.executeQuery()) {
-                    if (!rs.next()) {
-                        return;
-                    }
-                    date = rs.getString("C_Date");
-                    start = rs.getString("Start_Time");
-                    end = rs.getString("End_Time");
+        String date;
+        String start;
+        String end;
+        try (PreparedStatement target = conn.prepareStatement(targetSql)) {
+            target.setInt(1, conferenceID);
+            try (ResultSet rs = target.executeQuery()) {
+                if (!rs.next()) {
+                    return;
                 }
+                date = rs.getString("C_Date");
+                start = rs.getString("Start_Time");
+                end = rs.getString("End_Time");
             }
+        }
 
-            try (PreparedStatement existing = conn.prepareStatement(existingSql)) {
-                existing.setInt(1, userID);
-                existing.setInt(2, conferenceID);
-                try (ResultSet rs = existing.executeQuery()) {
-                    while (rs.next()) {
-                        if (timesOverlap(date, start, end,
-                                rs.getString("C_Date"), rs.getString("Start_Time"), rs.getString("End_Time"))) {
-                            throw new RegistrationConflictException(
-                                    "This conference overlaps with " + rs.getString("Title")
-                                            + " (" + rs.getString("Start_Time") + " - " + rs.getString("End_Time") + ").");
-                        }
+        try (PreparedStatement existing = conn.prepareStatement(existingSql)) {
+            existing.setInt(1, userID);
+            existing.setInt(2, conferenceID);
+            try (ResultSet rs = existing.executeQuery()) {
+                while (rs.next()) {
+                    if (timesOverlap(date, start, end,
+                            rs.getString("C_Date"), rs.getString("Start_Time"), rs.getString("End_Time"))) {
+                        throw new RegistrationConflictException(
+                                "This conference overlaps with " + rs.getString("Title")
+                                        + " (" + rs.getString("Start_Time") + " - " + rs.getString("End_Time") + ").");
                     }
                 }
             }
@@ -224,6 +248,12 @@ public class RegistrationDAO {
      * @throws SQLException if the conference does not exist or the count cannot be read
      */
     public int getAvailableSpots(int conferenceId) throws SQLException {
+        try (Connection conn = openConnection()) {
+            return getAvailableSpots(conn, conferenceId);
+        }
+    }
+
+    private int getAvailableSpots(Connection conn, int conferenceId) throws SQLException {
         String sql = """
                 SELECT c.Capacity - (
                     SELECT COUNT(*)
@@ -235,8 +265,7 @@ public class RegistrationDAO {
                 WHERE c.C_ID = ?
                 """;
 
-        try (Connection conn = openConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, conferenceId);
 
@@ -274,6 +303,50 @@ public class RegistrationDAO {
         );
     }
 
+    public record WaitingEntry(int registrationId, String conferenceTitle, int position, String participant) {}
+
+    public List<WaitingEntry> findWaitingByUser(int userId) throws SQLException {
+        return readWaitingEntries(userId);
+    }
+
+    public List<WaitingEntry> findAllWaitingEntries() throws SQLException {
+        return readWaitingEntries(null);
+    }
+
+    private List<WaitingEntry> readWaitingEntries(Integer userId) throws SQLException {
+        String sql = """
+                WITH queue AS (
+                    SELECT R_ID, C_ID, U_ID, ROW_NUMBER() OVER (
+                        PARTITION BY C_ID ORDER BY WaitingListPosition, R_ID
+                    ) AS position
+                    FROM REGISTRATION WHERE Status = 'WAITLISTED'
+                )
+                SELECT q.R_ID, c.Title, q.position, u.FullName FROM queue q
+                JOIN CONFERENCE c ON c.C_ID = q.C_ID
+                JOIN USER u ON u.U_ID = q.U_ID
+                """;
+        if (userId != null) sql += " WHERE q.U_ID = ?";
+        sql += " ORDER BY c.Title, q.C_ID, q.position";
+        List<WaitingEntry> entries = new ArrayList<>();
+        try (Connection conn = openConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            if (userId != null) stmt.setInt(1, userId);
+            try (ResultSet rows = stmt.executeQuery()) {
+                while (rows.next()) {
+                    entries.add(new WaitingEntry(rows.getInt(1), rows.getString(2), rows.getInt(3), rows.getString(4)));
+                }
+            }
+        }
+        return entries;
+    }
+
+    public boolean leaveWaitingList(int registrationId, int userId) throws SQLException {
+        String sql = "DELETE FROM REGISTRATION WHERE R_ID = ? AND U_ID = ? AND Status = 'WAITLISTED'";
+        try (Connection conn = openConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, registrationId);
+            stmt.setInt(2, userId);
+            return stmt.executeUpdate() == 1;
+        }
+    }
     private List<Registration> findAll(String sql, int id) throws SQLException {
         List<Registration> results = new ArrayList<>();
 

@@ -59,9 +59,7 @@ public class WaitingListReportController{
             List<String> lines = new ArrayList<>();
             for (int i = 0; i < waiting.size(); i++) {
                 Registration registration = waiting.get(i);
-                int place = registration.getWaitingListPosition() > 0
-                        ? registration.getWaitingListPosition()
-                        : i + 1;
+                int place = i + 1;
                 lines.add(place + ". " + ReportOutput.person(registration.getUserId()));
             }
             if (lines.isEmpty()) {

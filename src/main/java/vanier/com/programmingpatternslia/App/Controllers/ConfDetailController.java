@@ -55,7 +55,7 @@ public class ConfDetailController implements LocaleModifier {
 
     /**
      * Registers the signed-in user for the conference on screen.
-     * Registration is refused when the user is already registered, the conference is full,
+     * Registration is refused when the user is already registered
      * or it overlaps another registration on the same day.
      *
      * @param event the Register button action
@@ -82,20 +82,19 @@ public class ConfDetailController implements LocaleModifier {
 
             for (Registration registration : RegistrationDAO.get().findByUser(user.getUserId())) {
                 if (registration.getConferenceId() == selectedId) {
-                    showAlert("You are already registered for this conference.");
+                    showAlert("WAITLISTED".equals(registration.getStatus())
+                            ? "You are already on the waiting list for this conference."
+                            : "You are already registered for this conference.");
                     return;
                 }
 
             }
 
-            if (conferences.getRegistrationCount(selectedId) >= conference.getCapacity()) {
-                showAlert("This conference is full.");
-                return;
-            }
-
-            RegistrationDAO.get().add(selectedId, user.getUserId(), "CONFIRMED");
+            String status = RegistrationDAO.get().register(selectedId, user.getUserId());
             loadConferenceInfo();
-            showAlert("You are registered for this conference.");
+            showAlert("WAITLISTED".equals(status)
+                    ? "This conference is full. You have been added to the waiting list."
+                    : "You are registered for this conference.");
         } catch (RegistrationConflictException e) {
             showError(e.getMessage());
         } catch (SQLException e) {
