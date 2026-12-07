@@ -100,6 +100,10 @@ public class UserDAO {
         String sql = "DELETE FROM USER WHERE U_ID = ?";
         try (Connection conn = DriverManager.getConnection(path);
         PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            // Enable the schema's cascade delete for registrations and credentials.
+            try (Statement stmt = conn.createStatement()) {
+                stmt.execute("PRAGMA foreign_keys = ON");
+            }
             pstmt.setInt(1, userId);
             pstmt.executeUpdate();
         }

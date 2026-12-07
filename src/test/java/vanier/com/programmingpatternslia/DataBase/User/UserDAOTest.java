@@ -79,6 +79,30 @@ class UserDAOTest {
     }
 
     @Test
+    void deletingUserRemovesRegistrationsAndFreesSeat() throws Exception {
+        try (Connection conn = DriverManager.getConnection(url);
+             Statement stmt = conn.createStatement()) {
+            for (String sql : java.nio.file.Files.readString(Path.of("schema.sql")).split(";")) {
+                if (!sql.isBlank()) stmt.execute(sql);
+            }
+            stmt.execute("INSERT INTO USER VALUES (2, 'Other User', 20, 'USER')");
+            stmt.execute("INSERT INTO CREDENTIALS (U_ID, Email, Password) VALUES (1, 'delete@example.com', 'test')");
+            stmt.execute("INSERT INTO CONFERENCE VALUES (1, 'Test', 2, '2099-01-01', '09:00', '10:00', 'Room')");
+            stmt.execute("INSERT INTO REGISTRATION (C_ID, U_ID, Status) VALUES (1, 1, 'CONFIRMED'), (1, 2, 'CONFIRMED')");
+        }
+        var registrations = vanier.com.programmingpatternslia.DataBase.Registration.RegistrationDAO.forTesting(url);
+        assertEquals(0, registrations.getAvailableSpots(1));
+
+        dao.deleteUser(1);
+
+        assertEquals(1, registrations.getAvailableSpots(1));
+        assertTrue(registrations.findByUser(1).isEmpty());
+        assertEquals(1, registrations.findByUser(2).size());
+        assertNull(dao.getEmailByUserId(1));
+        assertEquals(1, dao.getAllUsers().size());
+        assertNotNull(dao.getUserById(2));
+    }
+    @Test
     void getAllUsers() throws SQLException{
         assertNotNull(dao.getAllUsers());
         assertEquals(1, dao.getAllUsers().size());
