@@ -10,7 +10,7 @@ public class ConferenceValidationTest {
 
     @Test
     public void testVerifyConfDate() {
-        boolean validDate = VerifyConfCredentials.verifyConfDate("2026-12-04");
+        boolean validDate = VerifyConfCredentials.verifyConfDate("2028-12-25");
         boolean invalidDate = VerifyConfCredentials.verifyConfDate("not-a-date");
 
         assertTrue(validDate, "A properly formatted date should be valid.");

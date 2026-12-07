@@ -1,5 +1,7 @@
 package vanier.com.programmingpatternslia.App.Controllers;
 
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -9,39 +11,31 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.GlobalLocale;
+import vanier.com.programmingpatternslia.App.Controllers.Locale.LocaleModifier;
 import vanier.com.programmingpatternslia.DataBase.Conference.ConferenceDAO;
 import vanier.com.programmingpatternslia.Model.Conference;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
-public class ConfManagementController {
+public class ConfManagementController implements LocaleModifier {
     @FXML
     public Button viewConfButton,editConfButton,deleteConfButton;
-
+    @FXML
+    public Label title;
     @FXML
     private TableView<Conference> conferencesTableView;
-
     @FXML
-    private TableColumn<Conference, Integer> idCol;
+    private TableColumn<Conference, String> endTimeCol,locationCol,startTimeCol,dateCol,titleCol;
     @FXML
-    private TableColumn<Conference, String> titleCol;
-    @FXML
-    private TableColumn<Conference, String> dateCol;
-    @FXML
-    private TableColumn<Conference, String> startTimeCol;
-    @FXML
-    private TableColumn<Conference, String> endTimeCol;
-    @FXML
-    private TableColumn<Conference, Integer> capacityCol;
-    @FXML
-    private TableColumn<Conference, Integer> availableSeatsCol;
-    @FXML
-    private TableColumn<Conference, String> locationCol;
-
+    private TableColumn<Conference, Integer> capacityCol,availableSeatsCol,idCol;
     @FXML
     private TextField searchConfTextField;
+    private final ChangeListener<Locale> localeListener = (observable, oldLocale, newLocale) -> updateLanguage();
 
     @FXML
     private Label confyRenceLabel,homeLabel, confLabel, myRegistrationsLabel, waitingListLabel, profileLabel;
@@ -50,6 +44,8 @@ public class ConfManagementController {
 
     @FXML
     public void initialize(){
+        GlobalLocale.currentLocaleProperty().addListener(new WeakChangeListener<>(localeListener));
+        updateLanguage();
         loadConferences();
     }
 
@@ -189,5 +185,26 @@ public class ConfManagementController {
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
+    }
+
+    @Override
+    public void updateLanguage() {
+        ResourceBundle bundle = ResourceBundle.getBundle(
+                "vanier.com.programmingpatternslia.Internalization.file",
+                GlobalLocale.getCurrentLocale()
+        );
+        title.setText(bundle.getString("button.manageconferences"));
+        endTimeCol.setText(bundle.getString("create.end"));
+        locationCol.setText(bundle.getString("label.location"));
+        startTimeCol.setText(bundle.getString("create.start"));
+        dateCol.setText(bundle.getString("label.dateno"));
+        titleCol.setText(bundle.getString("label.titleno"));
+        capacityCol.setText(bundle.getString("label.capacity"));
+        availableSeatsCol.setText(bundle.getString("label.availableseats"));
+        idCol.setText(bundle.getString("label.id"));
+        viewConfButton.setText(bundle.getString("button.view"));
+        editConfButton.setText(bundle.getString("button.edit"));
+        deleteConfButton.setText(bundle.getString("button.delete"));
+        searchConfTextField.setPromptText(bundle.getString("textbox.searchconference"));
     }
 }

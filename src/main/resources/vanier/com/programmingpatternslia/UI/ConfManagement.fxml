@@ -13,7 +13,7 @@
                 <padding>
                     <Insets bottom="22.0" left="26.0" right="26.0" top="30.0" />
                 </padding>
-                <Label text="Conference Management" textFill="WHITE">
+                <Label fx:id="title" text="Conference Management" textFill="WHITE">
                     <font>
                         <Font name="Arial Rounded MT Bold" size="24.0" />
                     </font>
