@@ -48,6 +48,51 @@ public class WaitingListAdminController implements LocaleModifier{
     }
 
 
+    @FXML
+    private void onPromote() {
+        changeWaiting(true);
+    }
+
+    @FXML
+    private void onSkip() {
+        changeWaiting(false);
+    }
+
+    private void changeWaiting(boolean promote) {
+        WaitingEntry selected = table.getSelectionModel().getSelectedItem();
+        if (selected == null || !CurrentUser.isAdmin()) return;
+
+        try {
+            var dao = RegistrationDAO.get();
+            var registration = dao.findById(selected.registrationId());
+            if (registration == null || !"WAITLISTED".equals(registration.getStatus())) {
+                table.getItems().setAll(dao.findAllWaitingEntries());
+                return;
+            }
+            int conferenceId = registration.getConferenceId();
+            if (promote) {
+                if (dao.getAvailableSpots(conferenceId) <= 0) {
+                    new javafx.scene.control.Alert(
+                            javafx.scene.control.Alert.AlertType.WARNING,
+                            "This conference is full.").showAndWait();
+                    return;
+                }
+                dao.updateStatus(selected.registrationId(), "CONFIRMED", 0);
+            } else {
+                int lastPosition = 0;
+                for (var entry : dao.findWaitingList(conferenceId)) {
+                    lastPosition = Math.max(lastPosition, entry.getWaitingListPosition());
+                }
+                dao.updateStatus(selected.registrationId(), "WAITLISTED", lastPosition + 1);
+            }
+            table.getItems().setAll(dao.findAllWaitingEntries());
+        } catch (SQLException e) {
+            new javafx.scene.control.Alert(
+                    javafx.scene.control.Alert.AlertType.ERROR,
+                    "Could not update the waiting list.").showAndWait();
+        }
+    }
+
     @Override
     public void updateLanguage() {
         ResourceBundle bundle = ResourceBundle.getBundle(
