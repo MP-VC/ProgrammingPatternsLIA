@@ -83,6 +83,11 @@ public class WaitingListAdminController implements LocaleModifier{
                 for (var entry : dao.findWaitingList(conferenceId)) {
                     lastPosition = Math.max(lastPosition, entry.getWaitingListPosition());
                 }
+                // int lastPosition = dao.findWaitingList(conferenceId)
+                //         .stream()
+                //         .mapToInt(entry -> entry.getWaitingListPosition())
+                //         .max()
+                //         .orElse(0);
                 dao.updateStatus(selected.registrationId(), "WAITLISTED", lastPosition + 1);
             }
             table.getItems().setAll(dao.findAllWaitingEntries());

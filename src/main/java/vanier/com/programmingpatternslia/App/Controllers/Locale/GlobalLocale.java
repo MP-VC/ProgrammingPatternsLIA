@@ -2,9 +2,8 @@ package vanier.com.programmingpatternslia.App.Controllers.Locale;
 
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableMap;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -16,9 +15,9 @@ public class GlobalLocale {
 
     private static final Map<String, Locale> languages = new LinkedHashMap<>();
 
-    private static final ObservableMap<String, String> texts = FXCollections.observableHashMap();
+    private static final Map<String, String> texts = new HashMap<>();
 
-    public static ObservableMap<String, String> getTexts() {
+    public static Map<String, String> getTexts() {
         return texts;
     }
 
