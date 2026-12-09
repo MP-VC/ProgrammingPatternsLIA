@@ -4,6 +4,12 @@ import vanier.com.programmingpatternslia.DataBase.DataBaseCore;
 import vanier.com.programmingpatternslia.Error.CredentialError;
 
 import java.sql.*;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Base64;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
 
 public class CredentialDAO {
     private final String path;
@@ -69,23 +75,66 @@ public class CredentialDAO {
         }
     }
 
+    private static final int ITERATIONS = 600_000;
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     public boolean verifyPassword(String email, String password) throws SQLException {
-        String sql = "SELECT * FROM CREDENTIALS WHERE Email = ?";
-        try (Connection conn = DriverManager.getConnection(path);
-             PreparedStatement pstmt = conn.prepareStatement(sql)
-            ) {
-            pstmt.setString(1, email);
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    String storedPassword = rs.getString("Password");
-                    return storedPassword != null && storedPassword.equals(makeHashedPassword(password));
+        if (password == null) return false;
+        try (Connection conn = DriverManager.getConnection(path)) {
+            String stored;
+            try (PreparedStatement stmt = conn.prepareStatement(
+                    "SELECT Password FROM CREDENTIALS WHERE Email = ?")) {
+                stmt.setString(1, email);
+                try (ResultSet rs = stmt.executeQuery()) {
+                    if (!rs.next()) return false;
+                    stored = rs.getString("Password");
                 }
             }
+            if (stored == null) return false;
+            if (stored.startsWith("PBKDF2$")) return matchesPassword(password, stored);
+            if (!stored.equals("P" + password.hashCode() * 351 + 1000)) return false;
+            try (PreparedStatement stmt = conn.prepareStatement(
+                    "UPDATE CREDENTIALS SET Password = ? WHERE Email = ? AND Password = ?")) {
+                stmt.setString(1, makeHashedPassword(password));
+                stmt.setString(2, email);
+                stmt.setString(3, stored);
+                return stmt.executeUpdate() == 1;
+            }
         }
-        return false;
     }
+
     private String makeHashedPassword(String password) {
-        return "P" + password.hashCode()*351+1000;
+        byte[] salt = new byte[16];
+        RANDOM.nextBytes(salt);
+        return "PBKDF2$" + ITERATIONS + "$" + Base64.getEncoder().encodeToString(salt)
+                + "$" + Base64.getEncoder().encodeToString(deriveKey(password, salt, ITERATIONS));
+    }
+
+    private boolean matchesPassword(String password, String stored) {
+        try {
+            String[] parts = stored.split("\\$");
+            if (parts.length != 4) return false;
+            int iterations = Integer.parseInt(parts[1]);
+            if (iterations < 1 || iterations > 1_000_000) return false;
+            byte[] salt = Base64.getDecoder().decode(parts[2]);
+            byte[] expected = Base64.getDecoder().decode(parts[3]);
+            if (salt.length != 16 || expected.length != 32) return false;
+            return MessageDigest.isEqual(expected, deriveKey(password, salt, iterations));
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private byte[] deriveKey(String password, byte[] salt, int iterations) {
+        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, 256);
+        try {
+            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+                    .generateSecret(spec).getEncoded();
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Password hashing unavailable", e);
+        } finally {
+            spec.clearPassword();
+        }
     }
 
     public void updateEmail(int userId, String email) throws SQLException {

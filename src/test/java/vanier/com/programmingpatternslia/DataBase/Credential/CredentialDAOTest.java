@@ -150,4 +150,55 @@ class CredentialDAOTest {
                 "Should reject an incorrect password"
         );
     }
+    private String storedPassword() throws SQLException {
+        try (Connection conn = DriverManager.getConnection(databaseUrl);
+             Statement stmt = conn.createStatement();
+             var rs = stmt.executeQuery("SELECT Password FROM CREDENTIALS WHERE U_ID = 1")) {
+            assertTrue(rs.next());
+            return rs.getString(1);
+        }
+    }
+
+    private void setStoredPassword(String value) throws SQLException {
+        try (Connection conn = DriverManager.getConnection(databaseUrl);
+             var stmt = conn.prepareStatement("UPDATE CREDENTIALS SET Password = ? WHERE U_ID = 1")) {
+            stmt.setString(1, value);
+            stmt.executeUpdate();
+        }
+    }
+
+    @Test
+    void samePasswordGetsDifferentSalt() throws SQLException {
+        dao.createPassword(1, "jd@email.com", "superrrPASSWORD");
+        String first = storedPassword();
+        dao.updatePassword("jd@email.com", "superrrPASSWORD");
+        assertTrue(first.startsWith("PBKDF2$600000$"));
+        assertNotEquals(first, storedPassword());
+        assertTrue(dao.verifyPassword("jd@email.com", "superrrPASSWORD"));
+    }
+
+    @Test
+    void legacyPasswordUpgradesOnlyAfterSuccessfulLogin() throws SQLException {
+        dao.createPassword(1, "jd@email.com", "superrrPASSWORD");
+        String legacy = "P" + "superrrPASSWORD".hashCode() * 351 + 1000;
+        setStoredPassword(legacy);
+        assertFalse(dao.verifyPassword("jd@email.com", "incorrect"));
+        assertEquals(legacy, storedPassword());
+        assertTrue(dao.verifyPassword("jd@email.com", "superrrPASSWORD"));
+        assertTrue(storedPassword().startsWith("PBKDF2$600000$"));
+        assertTrue(dao.verifyPassword("jd@email.com", "superrrPASSWORD"));
+    }
+
+    @Test
+    void malformedHashesAreRejected() throws SQLException {
+        dao.createPassword(1, "jd@email.com", "superrrPASSWORD");
+        for (String hash : new String[] {"PBKDF2$broken", "PBKDF2$600000$!$!",
+                "PBKDF2$2147483647$AA==$AA==", "PBKDF2$600000$AA==$AA=="}) {
+            setStoredPassword(hash);
+            assertFalse(dao.verifyPassword("jd@email.com", "superrrPASSWORD"));
+        }
+        assertFalse(dao.verifyPassword("missing@email.com", "superrrPASSWORD"));
+        assertFalse(dao.verifyPassword("jd@email.com", null));
+    }
+
 }
